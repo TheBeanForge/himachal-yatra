@@ -6,6 +6,7 @@ import type { Rules } from './quote';
 
 export type Pair = string[];
 export type Trip = { id: number; slug: string; name: string; days: number; nights: number; perPerson: number; was: number; type: string; photo: string | null; places: string[]; summary: string; minSeats: number; months: number[]; itinerary: Pair[]; included: string; notIncluded: string; packing: string; faqs: Pair[]; dest: string; best: boolean; seoTitle: string; seoDescription: string; updated: string };
+export type Tour = { id: number; slug: string; name: string; tagline: string; photo: string | null; people: number; trips: number[]; about: string; points: Pair[]; faqs: Pair[]; seoTitle: string; seoDescription: string; updated: string };
 export type Place = { id: number; key: string; name: string; altitude: number | null; tagline: string; photo: string | null; about: string; highlights: Pair[]; seasons: Pair[]; roads: Pair[]; notes: Pair[]; seoTitle: string; seoDescription: string; updated: string };
 export type CabRoute = { id: number; slug: string; name: string; from: string; to: string; km: string; duration: string; dest: string; about: string; stops: string; seoTitle: string; seoDescription: string; updated: string };
 export type Guide = { id: number; slug: string; title: string; summary: string; photo: string | null; body: string; seoTitle: string; seoDescription: string; published: string; updated: string };
@@ -24,6 +25,9 @@ export const getTrips = cached('trips', async (): Promise<Trip[]> => (await rows
   id: p.id, slug: p.slug, name: s(p.package_name).replace(/ Tour$/i, ''), days: p.duration_days, nights: p.duration_nights || Math.max(0, p.duration_days - 1),
   perPerson: p.price_per_person ?? p.base_price_per_day * p.duration_days + (p.additional_charge_per_person || 0), was: p.old_price || 0, type: p.trip_type, photo: p.photo,
   places: s(p.description).split(/[•,]/).map(x => x.trim()).filter(Boolean), summary: s(p.summary), minSeats: p.min_seats, months: months(p.season_months), itinerary: json(p.itinerary), included: s(p.included), notIncluded: s(p.not_included), packing: s(p.packing), faqs: json(p.faqs), dest: s(p.destination_key), best: !!p.is_bestseller, seoTitle: s(p.seo_title), seoDescription: s(p.seo_description), updated: s(p.updated_at) })));
+
+export const getTours = cached('tours', async (): Promise<Tour[]> => (await rows<R>('SELECT * FROM tour_types WHERE active=1 ORDER BY sort_order, id')).map(t => ({
+  id: t.id, slug: t.slug, name: t.name, tagline: s(t.tagline), photo: t.photo, people: t.people || 4, trips: s(t.trip_ids).split(',').map(Number).filter(Boolean), about: s(t.about), points: json(t.points), faqs: json(t.faqs), seoTitle: s(t.seo_title), seoDescription: s(t.seo_description), updated: s(t.updated_at) })));
 
 export const getPlaces = cached('places', async (): Promise<Place[]> => (await rows<R>('SELECT * FROM destinations WHERE active=1 AND show_page=1 ORDER BY sort_order, id')).map(d => ({
   id: d.id, key: d.dest_key, name: d.name, altitude: d.altitude_m, tagline: s(d.tagline), photo: d.photo, about: s(d.about), highlights: json(d.highlights), seasons: json(d.seasons), roads: json(d.roads_in), notes: json(d.notes), seoTitle: s(d.seo_title), seoDescription: s(d.seo_description), updated: s(d.updated_at) })));

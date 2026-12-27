@@ -1,14 +1,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Faqs, JsonLd, Stars, TripCard } from '@/components/parts';
+import { TourTiles } from '@/components/tours';
 import { HomeHero, type Slide } from '@/components/site';
-import { getGuides, getPlaces, getReviews, getRules, getSettings, getTrips, type Pair } from '@/lib/content';
+import { getGuides, getPlaces, getReviews, getRules, getSettings, getTours, getTrips, type Pair } from '@/lib/content';
 import { addDays, photo, today } from '@/lib/format';
 import { quote } from '@/lib/quote';
 import { agencyLd, faqLd, pageMeta, SITE, BRAND } from '@/lib/seo';
 export const generateMetadata = () => pageMeta('/');
 export default async function Home() {
-  const [trips, places, rules, guides, reviews, s] = await Promise.all([getTrips(), getPlaces(), getRules(), getGuides(), getReviews(), getSettings()]);
+  const [trips, places, rules, guides, reviews, s, tours] = await Promise.all([getTrips(), getPlaces(), getRules(), getGuides(), getReviews(), getSettings(), getTours()]);
   const now = today(), start = addDays(now, 14), low = (k: string) => { const t = trips.filter(t => t.dest === k).sort((a, b) => a.perPerson - b.perPerson)[0]; return { price: t?.perPerson ?? 0, was: t?.was ?? 0 }; };
   const slides: Slide[] = places.map(p => ({ key: p.key, name: p.name.replace(' Valley', ''), text: p.tagline, img: photo(p.photo), altitude: p.altitude, ...low(p.key) }));
   let faqs: Pair[] = []; try { faqs = JSON.parse(s.home_faqs || '[]'); } catch {}
@@ -16,6 +17,7 @@ export default async function Home() {
   return <><JsonLd data={await agencyLd(shown)} /><JsonLd data={{ '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE + '/#website', name: BRAND, alternateName: 'himachalsafar', url: SITE + '/', inLanguage: 'en-IN', publisher: { '@id': SITE + '/#travelagency' } }} /><JsonLd data={faqLd(faqs)} />
     <HomeHero title="Himachal tour packages with your own cab and driver" slides={slides}><form className="search" action="/trips"><label className="f">Leaving<input type="date" name="date" defaultValue={start} min={now} /></label><label className="f">Days<select name="days" defaultValue=""><option value="">Any length</option><option value="3">3 days</option><option value="4-5">4 to 5 days</option><option value="6-9">6 to 9 days</option></select></label><label className="f">Travellers<select name="people" defaultValue="4">{Array.from({ length: 12 }, (_, i) => <option key={i}>{i + 1}</option>)}</select></label><button className="btn">Show trips and prices</button></form></HomeHero>
     <section className="sec"><div className="head"><h2>Pick your trip</h2><p className="mute">The big price is per person. The group total includes cab and tax.</p></div><div className="grid swipe" style={{ ['--min' as string]: '240px', rowGap: 34 }}>{trips.slice(0, 8).map(t => <TripCard key={t.id} t={t} people={4} total={quote(rules, { perPerson: t.perPerson, days: t.days, people: 4, date: start, minSeats: t.minSeats }).total} />)}</div><p style={{ marginTop: 30 }}><Link className="btn soft" href="/trips">See all {trips.length} trips</Link></p></section>
+    {tours.length > 0 && <section className="sec pale"><div className="head"><h2>Who is travelling?</h2><Link href="/tours"><b>All tour types</b></Link></div><TourTiles tours={tours} /></section>}
     <section className="sec ink"><div className="grid wide"><div><h2>Not sure which trip?</h2><p className="lead" style={{ margin: '10px 0 22px' }}>Pick your month, your days and your mood. We show the trips that fit.</p><Link className="btn" href="/find-my-trip">Find my trip</Link></div><div><h2>Is the road open?</h2><p className="lead" style={{ margin: '10px 0 22px' }}>See when Rohtang, Spiti and the Leh road usually open and close, month by month.</p><Link className="btn" href="/roads">Check the roads</Link></div></div></section>
     <section className="sec"><h2 style={{ marginBottom: 24 }}>How booking works</h2><div className="grid wide">{[['Choose', 'Open a trip and set your group size. You see the full price before you give a phone number.'], ['Confirm', `We check roads and dates, then reply on WhatsApp. You pay ${rules.advancePct}% to hold the cab and driver.`], ['Change your mind', 'Full refund with 20 or more days’ notice, and one free date change up to 72 hours before pickup.']].map(([a, b]) => <div key={a}><h3 style={{ marginBottom: 6 }}>{a}</h3><p>{b}</p></div>)}</div></section>
     <section className="sec pale"><div className="grid wide mid" style={{ ['--min' as string]: '340px' }}><div className="pic" style={{ aspectRatio: '16/11' }}><Image src="/photos/hut.webp" alt="A stone hut on a snowy ridge facing the Dhauladhar mountains" fill sizes="(max-width:800px) 92vw, 560px" quality={70} /></div><div><h2>We would rather lose a booking than risk a road</h2><p className="lead" style={{ margin: '14px 0 20px' }}>We check snow and closures before we say yes. If we cancel for weather, you choose a full refund of your advance or new dates.</p><Link href="/about"><b>How we keep you safe</b></Link></div></div></section>

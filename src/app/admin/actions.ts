@@ -36,6 +36,7 @@ function read(fd: Field, f: FormData): string | number | null {
   if (fd.type === 'date') { if (!isDate(v)) throw new Error(`Please choose a date for: ${fd.label}.`); return v; }
   if (fd.type === 'select' && fd.options && !fd.options.some(o => o[0] === v)) throw new Error(`Please choose: ${fd.label}.`);
   if (fd.type === 'months') return f.getAll(fd.key).map(Number).filter(n => n >= 1 && n <= 12).sort((a, b) => a - b).join(',');
+  if (fd.type === 'trips') return f.getAll(fd.key).map(Number).filter(n => Number.isInteger(n) && n > 0).join(',');
   if (fd.type === 'pairs') { let a: unknown; try { a = JSON.parse(v || '[]'); } catch { a = []; } return JSON.stringify((Array.isArray(a) ? a : []).slice(0, 60).map(r => (Array.isArray(r) ? r : []).slice(0, fd.cols!.length).map(x => String(x ?? '').trim())).filter(r => r[0])); }
   if (fd.type === 'photo') return !v ? '' : /^(site:)?[\w][\w .()-]*$/.test(v) && !v.includes('..') ? v : '';
   return v;
@@ -74,7 +75,7 @@ export async function saveItem(key: string, id: number, _: State, f: FormData): 
 export async function deleteItem(key: string, id: number) {
   const s = section(key); if (!s || s.remove === false) return;
   const u = await requireUser(s.role === 'staff' ? 'admin' : s.role), old = (await rows<Record<string, any>>(`SELECT * FROM \`${s.table}\` WHERE id=?`, [id]))[0];
-  if (old) { await run(`DELETE FROM \`${s.table}\` WHERE id=?`, [id]); if (['trips', 'cab-routes', 'guides', 'places'].includes(key)) await addRedirect(s.path!(old), { trips: '/trips', 'cab-routes': '/cabs', guides: '/guides', places: '/destinations' }[key]!); await log(u, 'delete', `${s.one}: ${old[s.name]}`); fresh(); }
+  if (old) { await run(`DELETE FROM \`${s.table}\` WHERE id=?`, [id]); if (['trips', 'tours', 'cab-routes', 'guides', 'places'].includes(key)) await addRedirect(s.path!(old), { trips: '/trips', tours: '/tours', 'cab-routes': '/cabs', guides: '/guides', places: '/destinations' }[key]!); await log(u, 'delete', `${s.one}: ${old[s.name]}`); fresh(); }
   redirect(`/admin/${key}`);
 }
 export async function setReview(id: number, status: string) { const u = await requireUser('admin'); if (!['approved', 'rejected', 'pending'].includes(status)) return; await run('UPDATE reviews SET status=? WHERE id=?', [status, id]); await log(u, 'review', `#${id} ${status}`); fresh(); }

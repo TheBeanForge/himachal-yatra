@@ -6,7 +6,7 @@ import { addPhoto, type State } from '@/app/admin/actions';
 import { MONTHS, months, photo } from '@/lib/format';
 import type { Field } from '@/lib/sections';
 type Row = Record<string, any>;
-export type Lib = { photos: string[]; places: [string, string][] };
+export type Lib = { photos: string[]; places: [string, string][]; trips?: [number, string][] };
 export function Nav({ items }: { items: ([string, string, number?] | string)[] }) {
   const p = usePathname();
   return <>{items.map(i => typeof i === 'string' ? <p key={i}>{i}</p> : <Link key={i[0]} href={`/admin/${i[0]}`} aria-current={p === `/admin/${i[0]}` || p.startsWith(`/admin/${i[0]}/`) ? 'page' : undefined}>{i[1]}{i[2] ? <span className="count">{i[2]}</span> : null}</Link>)}</>;
@@ -43,6 +43,7 @@ function Input({ f, row, lib }: { f: Field; row: Row; lib: Lib }) {
   const v = row[f.key] ?? '', wide = ['long', 'pairs', 'photo', 'months'].includes(f.type) ? ' full' : '', help = f.help && <span className="hint">{f.help}</span>;
   if (f.type === 'check') return <div><label className="tick"><input type="checkbox" name={f.key} defaultChecked={row.id ? !!v : f.key === 'active'} />{f.label}</label>{help}</div>;
   if (f.type === 'months') { const on = months(String(v)); return <fieldset className="full" style={{ border: 0, padding: 0, display: 'block' }}><b style={{ fontWeight: 600 }}>{f.label}</b><div className="monthpick">{MONTHS.map((m, i) => <label key={m}><input type="checkbox" name={f.key} value={i + 1} defaultChecked={on.includes(i + 1)} /><span>{m}</span></label>)}</div>{help}</fieldset>; }
+  if (f.type === 'trips') { const on = String(v).split(',').map(Number); return <fieldset className="full" style={{ border: 0, padding: 0, display: 'block' }}><b style={{ fontWeight: 600 }}>{f.label}</b><div className="monthpick">{(lib.trips ?? []).map(([id, name]) => <label key={id}><input type="checkbox" name={f.key} value={id} defaultChecked={on.includes(id)} /><span>{name}</span></label>)}</div>{help}</fieldset>; }
   if (f.type === 'pairs') return <div className="full"><b style={{ fontWeight: 600 }}>{f.label}</b>{help}<Pairs name={f.key} cols={f.cols!} value={String(v)} /></div>;
   if (f.type === 'photo') return <div className="full"><b style={{ fontWeight: 600 }}>{f.label}</b><PhotoPick name={f.key} value={String(v)} photos={lib.photos} />{help}</div>;
   if (f.type === 'select') { const o = f.optionsFrom ? [['', 'None'] as [string, string], ...lib.places] : f.options!; return <label className="f">{f.label}<select name={f.key} defaultValue={String(v || o[0][0])}>{o.map(x => <option key={x[0]} value={x[0]}>{x[1]}</option>)}</select>{help}</label>; }

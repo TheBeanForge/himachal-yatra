@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import { connect } from './db.mjs';
 import * as C from './content.mjs';
+import { tours } from './content-tours.mjs';
 const here = new URL('.', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, here), 'utf8');
 const db = await connect({ multipleStatements: true });
@@ -26,6 +27,7 @@ for (const [t, cs] of Object.entries(cols)) {
 await q(`CREATE TABLE IF NOT EXISTS guides (id INT AUTO_INCREMENT PRIMARY KEY, slug VARCHAR(160) NOT NULL UNIQUE, title VARCHAR(200) NOT NULL, summary VARCHAR(320) NULL, photo VARCHAR(255) NULL, body LONGTEXT NULL, status ENUM('draft','published') NOT NULL DEFAULT 'draft', seo_title VARCHAR(120) NULL, seo_description VARCHAR(320) NULL, published_at DATETIME NULL, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS roads (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100) NOT NULL UNIQUE, place VARCHAR(160) NULL, altitude_m INT NULL, open_months VARCHAR(40) NOT NULL DEFAULT '', note VARCHAR(255) NULL, today ENUM('unknown','open','closed') NOT NULL DEFAULT 'unknown', sort_order INT NOT NULL DEFAULT 0, active TINYINT(1) NOT NULL DEFAULT 1, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS site_pages (id INT AUTO_INCREMENT PRIMARY KEY, path VARCHAR(100) NOT NULL UNIQUE, name VARCHAR(100) NOT NULL, seo_title VARCHAR(120) NULL, seo_description VARCHAR(320) NULL, body LONGTEXT NULL, sort_order INT NOT NULL DEFAULT 0, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS tour_types (id INT AUTO_INCREMENT PRIMARY KEY, slug VARCHAR(160) NOT NULL UNIQUE, name VARCHAR(100) NOT NULL, tagline VARCHAR(200) NULL, photo VARCHAR(255) NULL, people INT NOT NULL DEFAULT 4, trip_ids VARCHAR(500) NOT NULL DEFAULT '', about TEXT NULL, points LONGTEXT NULL, faqs LONGTEXT NULL, seo_title VARCHAR(120) NULL, seo_description VARCHAR(320) NULL, sort_order INT NOT NULL DEFAULT 0, active TINYINT(1) NOT NULL DEFAULT 1, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS redirects (id INT AUTO_INCREMENT PRIMARY KEY, from_path VARCHAR(190) NOT NULL UNIQUE, to_path VARCHAR(255) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP) DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS admin_sessions (token_hash CHAR(64) PRIMARY KEY, user_id INT NOT NULL, expires_at DATETIME NOT NULL, KEY (expires_at)) DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS rate_events (id BIGINT AUTO_INCREMENT PRIMARY KEY, bucket VARCHAR(120) NOT NULL, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, KEY (bucket, created_at)) DEFAULT CHARSET=utf8mb4;`);
@@ -44,6 +46,11 @@ for (const p of await q('SELECT id, package_name, slug, photo, itinerary FROM to
 for (const p of await q('SELECT id, package_name, base_price_per_day * duration_days + COALESCE(additional_charge_per_person,0) total FROM tour_packages WHERE price_per_person IS NULL')) {
   const s = C.prices[p.package_name], hit = s && Number(p.total) === s[0];
   await q('UPDATE tour_packages SET price_per_person=?, old_price=? WHERE id=?', [hit ? s[1] : p.total, hit ? s[2] : 0, p.id]);
+}
+// Tour types, such as school and honeymoon tours
+if (!(await q('SELECT 1 FROM tour_types LIMIT 1')).length) {
+  const ids = Object.fromEntries((await q('SELECT id, package_name FROM tour_packages ORDER BY id DESC')).map(r => [r.package_name, r.id]));
+  for (const [i, t] of tours.entries()) await q('INSERT INTO tour_types (slug,name,tagline,photo,people,trip_ids,about,points,faqs,seo_title,seo_description,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', [t.slug, t.name, t.tagline, t.photo, t.people, t.trips.map(n => ids[n]).filter(Boolean).join(','), t.about, J(t.points), J(t.faqs), t.seoTitle, t.seoDescription, i + 1]);
 }
 // Destinations
 const D = JSON.parse(read('./content-destinations.json'));

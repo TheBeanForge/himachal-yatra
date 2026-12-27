@@ -1,5 +1,5 @@
 'use server';
-import { getCities, getRules, getSettings, getTrips } from '@/lib/content';
+import { getCities, getRules, getSettings, getTours, getTrips } from '@/lib/content';
 import { allow, clientIp } from '@/lib/auth';
 import { addDays, isDate, rs, today } from '@/lib/format';
 import { quote } from '@/lib/quote';
@@ -24,9 +24,10 @@ export async function sendRequest(_: FormState, f: FormData): Promise<FormState>
   if (!city && !other) return { error: 'Please choose your pickup city, or type it.' };
   if (!(await allow('lead:' + (await clientIp()), 8))) return { error: BUSY };
   const q = quote(rules, { perPerson: trip?.perPerson ?? 0, days, people, date, cabId: Number(f.get('cab')) || null, minSeats: trip?.minSeats ?? 0 });
-  const what = trip?.name ?? `Cab only, ${days} ${days === 1 ? 'day' : 'days'}`;
+  const what = trip?.name ?? `Own plan, ${days} ${days === 1 ? 'day' : 'days'}`;
+  const kind = (await getTours()).find(t => t.slug === text(f, 'tour', 160))?.name;
   await run("INSERT INTO booking_enquiries (package_id, trip_destination, pickup_location_id, pickup_custom, vehicle_id, customer_name, mobile, travelers, pickup_date, drop_date, estimated_price, package_cost, vehicle_cost, extra_charges, tax_amount, breakdown_json, notes, source, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'website','new')",
-    [trip?.id ?? null, what, city?.id ?? null, city ? null : other, q.cab?.id ?? null, name, mobile, people, date, addDays(date, days - 1), q.total, q.tripCost, q.cabCost, q.seasonCost, q.tax, JSON.stringify(q), note ? `Guest: ${note}` : null]);
+    [trip?.id ?? null, what, city?.id ?? null, city ? null : other, q.cab?.id ?? null, name, mobile, people, date, addDays(date, days - 1), q.total, q.tripCost, q.cabCost, q.seasonCost, q.tax, JSON.stringify(q), [kind && `Tour type: ${kind}`, note && `Guest: ${note}`].filter(Boolean).join('\n') || null]);
   const wa = (set.agency_whatsapp || '').replace(/\D/g, '');
   return { done: { title: 'Got it. We are checking your dates.', total: rs(q.total), advance: rs(q.advance), whatsapp: wa && !wa.endsWith('9876543210') ? `https://wa.me/${wa}?text=${encodeURIComponent(`Hi, I am ${name}. I just asked for ${what} from ${date} for ${people}. The website showed ${rs(q.total)}.`)}` : undefined } };
 }

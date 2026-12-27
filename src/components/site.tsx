@@ -7,7 +7,7 @@ import { Price } from './price';
 import { MONTHS, monthRange, rs } from '@/lib/format';
 import { quote, type Cab, type Quote, type Rules } from '@/lib/quote';
 
-const NAV = [['/trips', 'Trips'], ['/destinations', 'Destinations'], ['/cabs', 'Cabs'], ['/roads', 'Roads'], ['/guides', 'Guides'], ['/stories', 'Stories'], ['/about', 'About us']];
+const NAV = [['/trips', 'Trips'], ['/tours', 'Tour types'], ['/destinations', 'Destinations'], ['/cabs', 'Cabs'], ['/roads', 'Roads'], ['/guides', 'Guides'], ['/stories', 'Stories'], ['/about', 'About us']];
 export function Header() {
   const path = usePathname(), menu = useRef<HTMLDetailsElement>(null);
   const [stuck, setStuck] = useState(false);
