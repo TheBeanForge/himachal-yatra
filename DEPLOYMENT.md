@@ -1,83 +1,93 @@
-# Deploying Himachal Safar — safe-update checklist
+# Going live
 
-Follow this whenever you push a new version to the live server.
-The golden rule: **code is replaceable, data is not.** Data lives in two places
-only — the MySQL database and the `uploads/` folder — and neither should ever
-be overwritten by a deploy.
+You need a server that runs Node 20.9 or newer, with MySQL 8 or MariaDB 10.6 or newer. A small VPS (2 GB memory) is enough. Ordinary PHP shared hosting will not run this app. Vercel's free plan does not allow business websites.
 
----
+## 1. Database
 
-## What is DATA (never touch on the server)
+Create a database and a user for it. If you have an older Himachal Safar database with real enquiries, **back it up first**, then import it. `npm run db:setup` adds the new columns and keeps your data.
 
-| Where | What lives there |
-|---|---|
-| MySQL database | enquiries/leads, reviews, photos records, packages, vehicles, destinations, pricing, settings (phone/WhatsApp/social links), admin users, subscribers, audit log |
-| `uploads/` folder | every photo uploaded through the admin (destination photos, package photos, review photos) |
+```bash
+mysqldump old_database > backup.sql
+```
 
-Deploying files **never touches MySQL** — the database is a separate service.
-The only database risk is running an import by hand; see step 4.
+## 2. The app
 
-## What is CODE (safe to replace)
+```bash
+git clone <this repository> /srv/himachal-safar && cd /srv/himachal-safar
+npm ci
+cp .env.example .env    # then edit it
+npm run db:setup
+ADMIN_USER=yourname ADMIN_PASSWORD='a long password' npm run admin:create
+npm run build
+```
 
-Everything else: `*.php`, `style.css`, `script.js`, `assets/` (logo, fonts,
-placeholder art), `admin/`, `api/`, `includes/`, `.htaccess`.
+In `.env`:
 
----
+- `SITE_URL=https://himachalsafar.com`, exactly. Google addresses are built from it.
+- `UPLOAD_DIR=/srv/himachal-safar-uploads`, a folder outside the code that the app can write to. Copy old photos from `uploads/photos/` into `/srv/himachal-safar-uploads/photos/`.
+- `TRACKING=on`, only on the live server.
 
-## Step-by-step (cPanel / FTP upload)
+Older staff logins still work. If anyone used the old sample password, reset it with `admin:create`.
 
-1. **Backup first (2 minutes).**
-   - phpMyAdmin → your database → Export → Quick → Go. Save the `.sql` file.
-   - Download the server's `uploads/` folder (or at least note it exists).
-   - Download the server's `includes/vars.php` (it holds the LIVE DB password).
+## 3. Keep it running
 
-2. **Upload the new code — but skip two things:**
-   - **Do NOT upload or delete the `uploads/` folder.** Upload everything else.
-     If your FTP client asks about overwriting `uploads/`, say no/skip.
-   - **Do NOT overwrite `includes/vars.php` blindly.** Upload it, then re-enter
-     the live DB credentials (DB_HOST / DB_USER / DB_PASS / DB_NAME) at the top
-     of the file — they are different from the local XAMPP ones.
+`/etc/systemd/system/himachal-safar.service`
 
-3. **Do NOT re-import `database.sql`.** It exists for brand-new installs.
-   (It is written defensively — `CREATE TABLE IF NOT EXISTS` / `INSERT IGNORE` —
-   so even a mistaken import will not delete rows, but there is no reason to run
-   it on a live database.)
+```ini
+[Unit]
+After=network.target mariadb.service
+[Service]
+WorkingDirectory=/srv/himachal-safar
+ExecStart=/usr/bin/npm run start -- -H 127.0.0.1
+Restart=always
+User=www-data
+[Install]
+WantedBy=multi-user.target
+```
 
-4. **Run the migrations once** so the live DB gets any new columns/tables:
-   - Easiest: just log into the admin and open **Enquiries** and **Tour
-     Packages** once — those pages self-migrate missing columns silently.
-   - The newsletter table creates itself on the first footer signup (or when
-     you open Admin → Subscribers).
-   - Optional belt-and-braces: run `php db/setup_pricing.php` from SSH if your
-     host provides it (it is idempotent — safe to run repeatedly).
+`www-data` needs write access to the uploads folder and to `.next`.
 
-5. **Verify (1 minute):**
-   - Homepage loads with the new logo in the tab and navbar.
-   - A destination page still shows its uploaded photos (proves `uploads/` intact).
-   - Admin → Enquiries lists your existing leads (proves DB intact).
-   - Admin → Settings still shows your real phone/WhatsApp (settings live in DB).
+## 4. nginx and https
 
-## Step-by-step (git pull on the server)
+Get the certificate with `certbot --nginx -d himachalsafar.com -d www.himachalsafar.com`.
 
-If the server is a git checkout, `git pull` is already safe for data:
-`uploads/*` is git-ignored (only its `.htaccess` is tracked), so pulls never
-delete uploaded photos. After pulling, do steps 3–5 above. The one caution is
-`includes/vars.php`: if the server has live credentials committed-over locally,
-`git pull` may conflict — keep the server's version of the credential lines.
+```nginx
+server {
+  server_name www.himachalsafar.com;
+  return 301 https://himachalsafar.com$request_uri;
+}
+server {
+  server_name himachalsafar.com;
+  client_max_body_size 10m;
+  location / {
+    proxy_pass http://127.0.0.1:3100;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+}
+```
 
----
+Keep the `X-Real-IP` line. The login and form limits depend on it.
 
-## FAQ
+## 5. Point the domain
 
-**Will the new version delete my enquiries/reviews/settings?**
-No. Deploying files cannot touch the database. All admin content survives.
+In GoDaddy, turn off domain parking. Set the `A` record for `@` to the server's IP address, and a `CNAME` for `www` to `himachalsafar.com`.
 
-**Will the new logo appear everywhere automatically?**
-Yes — the logo ships as files (`assets/logo-icon.svg`, `assets/favicon.svg`,
-`assets/logo.svg`, `assets/brand/…`) referenced by every page, the admin, the
-quote popup and the browser tab. Uploading the code is enough. If an old logo
-lingers in the browser tab, hard-refresh (Ctrl+F5) — favicons cache hard.
+## 6. Tell Google
 
-**What about photos I uploaded through the admin on the live site?**
-They live in `uploads/` on the server and in the `photos` DB table. As long as
-you skip `uploads/` during upload (step 2), they are untouched.
+1. Open Google Search Console and add `https://himachalsafar.com`.
+2. Paste its code in the admin under Settings, then press Verify.
+3. Submit `https://himachalsafar.com/sitemap.xml`.
+4. Create or claim your Google Business Profile and paste its link in Settings.
+5. Follow the list in the admin under Google.
+
+## Updating
+
+```bash
+git pull && npm ci && npm run db:setup && npm run build && sudo systemctl restart himachal-safar
+```
+
+## Backups
+
+Every night, copy the database and the uploads folder somewhere off the server.

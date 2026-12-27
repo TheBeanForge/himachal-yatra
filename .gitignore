@@ -1,9 +1,6 @@
 # Uploads
 uploads/*
-!uploads/.htaccess
 
-# Live DB credentials — created on the server, never committed
-includes/db-config.php
 
 # IDE
 .idea/
@@ -13,8 +10,14 @@ includes/db-config.php
 .DS_Store
 Thumbs.db
 
-# XAMPP logs
 *.log
 
 # Claude Code
 .claude/
+
+# Next.js app
+node_modules/
+.next/
+.env
+next-env.d.ts
+*.tsbuildinfo

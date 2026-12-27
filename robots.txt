@@ -1,8 +1,0 @@
-User-agent: *
-Allow: /
-Allow: /uploads/photos/
-Disallow: /admin/
-Disallow: /api/
-Disallow: /db/
-
-Sitemap: https://himachalsafar.com/sitemap.xml

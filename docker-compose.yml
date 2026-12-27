@@ -1,0 +1,17 @@
+# Local database for development. The website itself runs with: npm run dev
+name: himachal-safar
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: himachal_safar
+      MARIADB_USER: safar
+      MARIADB_PASSWORD: local-only
+    ports: ["127.0.0.1:3310:3306"]
+    volumes: ["db:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 40
+volumes: { db: }
