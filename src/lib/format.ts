@@ -77,7 +77,7 @@ export const lines = (s: string | null) =>
     .filter(Boolean);
 
 export const photo = (p: string | null | undefined) =>
-  !p ? '/photos/ridge.webp' : p.startsWith('site:') ? '/photos/' + p.slice(5) : '/media/' + p;
+  !p ? '/assets/photos/ridge.webp' : p.startsWith('site:') ? '/assets/photos/' + p.slice(5) : '/media/' + p;
 
 export const TYPES: Record<string, string> = {
   classic: 'First timers',

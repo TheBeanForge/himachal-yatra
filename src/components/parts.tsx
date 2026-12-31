@@ -26,7 +26,7 @@ export function Hero({ img, alt = '', title, text }: { img?: string; alt?: strin
           {text && <div className="mt-1.5 max-w-[60ch] md:mt-3 text-lg">{text}</div>}
         </div>
         {img && (
-          <div className="relative h-40 overflow-hidden rounded-xl sm:h-72 lg:h-80">
+          <div className="relative h-40 overflow-hidden rounded-2xl sm:h-72 lg:h-80">
             <Image
               src={img}
               alt={alt}
@@ -46,9 +46,9 @@ export function Hero({ img, alt = '', title, text }: { img?: string; alt?: strin
 /** A centred title with a line on each side, used above the packages. */
 export const LineTitle = ({ children }: { children: ReactNode }) => (
   <div className="mb-3 flex items-center gap-3 lg:mb-8 lg:gap-6">
-    <span className="h-px flex-1 bg-input" />
+    <span className="h-px flex-1 bg-foreground/35" />
     <h2 className="text-center text-2xl lg:text-4xl">{children}</h2>
-    <span className="h-px flex-1 bg-input" />
+    <span className="h-px flex-1 bg-foreground/35" />
   </div>
 );
 
@@ -56,14 +56,25 @@ export const TripGrid = ({ children }: { children: ReactNode }) => (
   <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">{children}</div>
 );
 
+/** One row of cards that slides sideways. The next card always shows a little, so people know to swipe. */
+export const TripRow = ({ label, children }: { label: string; children: ReactNode }) => (
+  <div
+    role="region"
+    aria-label={label}
+    className="relative -mx-4 -my-3 grid snap-x scroll-px-4 auto-cols-[44%] grid-flow-col max-sm:auto-cols-[72%] grid-rows-[auto_auto_auto] gap-x-3 overflow-x-auto px-4 py-3 [scrollbar-width:none] *:snap-start sm:gap-x-5 md:auto-cols-[30%] md:[scrollbar-width:thin] lg:auto-cols-[23%]"
+  >
+    {children}
+  </div>
+);
+
 /** One tour package. The photo and name open the trip, Trip Highlights opens the day plan as a PDF. */
 export function TripCard({ t, query = '' }: { t: Trip; query?: string }) {
   const page = `/trips/${t.slug}${query.replace('&', '?')}`;
   const plan = t.itinerary.length > 0;
-  const box = 'mx-2 rounded-lg bg-secondary px-2 py-1.5 no-underline sm:mx-3.5 sm:px-3 sm:py-2';
+  const box = 'mx-2 rounded-xl bg-secondary px-2 py-1.5 no-underline sm:mx-3.5 sm:px-3 sm:py-2';
   const inside = (
     <>
-      <span className="flex items-center gap-1 text-xs font-semibold whitespace-nowrap text-sky sm:text-sm">
+      <span className="flex items-center gap-1 text-xs font-semibold whitespace-nowrap text-orange-dark sm:text-sm">
         {plan && <FileTextIcon className="size-3.5 shrink-0 sm:size-4" />}Trip Highlights
       </span>
       <span className="mt-0.5 block text-xs leading-normal font-medium text-primary sm:text-sm">
@@ -73,7 +84,7 @@ export function TripCard({ t, query = '' }: { t: Trip; query?: string }) {
   );
   // The three rows are shared with the card beside it, so names, highlights and prices line up.
   return (
-    <article className="pop row-span-3 grid grid-rows-subgrid gap-0 overflow-hidden rounded-xl border border-border bg-white shadow-sm sm:rounded-2xl">
+    <article className="pop row-span-3 grid grid-rows-subgrid card gap-0 overflow-hidden">
       <Link href={page} className="flex flex-col no-underline">
         <div className="relative aspect-3/2 bg-muted sm:aspect-16/10">
           <Image
@@ -85,7 +96,7 @@ export function TripCard({ t, query = '' }: { t: Trip; query?: string }) {
             className="object-cover"
           />
           {t.days > 0 && (
-            <span className="absolute top-1.5 left-1.5 rounded-full bg-sky px-2 py-0.5 text-xs leading-snug font-semibold whitespace-nowrap text-white sm:top-2.5 sm:left-2.5 sm:px-3 sm:py-1 sm:text-sm">
+            <span className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs leading-snug font-semibold whitespace-nowrap text-primary shadow-md sm:bottom-3 sm:gap-1.5 sm:px-3.5 sm:text-sm">
               {t.days} {t.days === 1 ? 'Day' : 'Days'} | {t.nights} {t.nights === 1 ? 'Night' : 'Nights'}
             </span>
           )}
@@ -139,23 +150,23 @@ export function TripCard({ t, query = '' }: { t: Trip; query?: string }) {
 export function SpecialCard({ t }: { t: Special }) {
   const book = `/book?special=${t.slug}`;
   return (
-    <article className="pop row-span-3 grid grid-rows-subgrid gap-0 overflow-hidden rounded-xl border border-border bg-white shadow-sm sm:rounded-2xl">
+    <article className="pop row-span-3 grid grid-rows-subgrid card gap-0 overflow-hidden">
       <Link href={book} tabIndex={-1} className="flex flex-col no-underline">
         <div className="relative aspect-3/2 bg-muted sm:aspect-16/10">
           <Image
             src={photo(t.photo)}
             alt=""
             fill
-            sizes="(max-width:1024px) 46vw, 400px"
+            sizes="(max-width:640px) 70vw, (max-width:1024px) 46vw, 400px"
             quality={70}
             className="object-cover"
           />
         </div>
         <h3 className="px-2.5 pt-2 pb-1.5 text-sm leading-tight sm:px-3.5 sm:pt-3 sm:pb-2 sm:text-lg">{t.name}</h3>
       </Link>
-      <div className="mx-2 rounded-lg bg-secondary px-2 py-1.5 text-xs leading-normal font-medium text-primary sm:mx-3.5 sm:px-3 sm:py-2 sm:text-sm">
+      <div className="mx-2 rounded-xl bg-secondary px-2 py-1.5 text-xs leading-normal font-medium text-primary sm:mx-3.5 sm:px-3 sm:py-2 sm:text-sm">
         <p>{t.places.join('\u00a0• ')}</p>
-        {t.more && <p className="font-semibold text-sky">{t.more}</p>}
+        {t.more && <p className="font-semibold text-orange-dark">{t.more}</p>}
       </div>
       <div className="flex flex-col justify-end p-2 sm:px-3.5 sm:py-3">
         <Button asChild className="h-10 w-full gap-1 rounded-full px-2 text-sm no-underline sm:h-11 md:h-11">
@@ -182,7 +193,7 @@ export const PackageTabs = ({ on }: { on: 'trips' | 'special' }) => (
         key={k}
         href={h}
         aria-current={on === k ? 'page' : undefined}
-        className="-mb-px flex min-h-11 items-center justify-center border-b-2 border-transparent text-center text-md leading-tight font-semibold text-muted-foreground no-underline hover:text-sky max-[359px]:text-xs md:min-h-12 md:text-lg aria-[current=page]:border-sky aria-[current=page]:text-sky"
+        className="-mb-px flex min-h-11 items-center justify-center border-b-2 border-transparent text-center text-md leading-tight font-semibold text-muted-foreground no-underline hover:text-primary max-[359px]:text-xs md:min-h-12 md:text-lg aria-[current=page]:border-primary aria-[current=page]:text-primary"
       >
         {t}
       </Link>

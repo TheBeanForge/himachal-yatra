@@ -1,6 +1,32 @@
 'use client';
-import { CheckCircle2Icon, MessageCircleIcon, MinusIcon, PlusIcon } from 'lucide-react';
-import { useActionState, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import {
+  ArrowUpDownIcon,
+  CalendarCheckIcon,
+  CalendarDaysIcon,
+  CarFrontIcon,
+  CheckCircle2Icon,
+  CircleDotIcon,
+  CircleIcon,
+  ClockIcon,
+  LuggageIcon,
+  MapPinIcon,
+  MessageCircleIcon,
+  MinusIcon,
+  PhoneIcon,
+  PlusIcon,
+  UserRoundIcon,
+  type LucideIcon,
+} from 'lucide-react';
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type FormEvent,
+  type ReactNode,
+} from 'react';
 import { sendCab, sendRequest, type FormState } from '@/app/(site)/actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,6 +60,31 @@ const Field = ({
   </Label>
 );
 
+/** One big box with an icon. The whole box is the field, so a tap anywhere opens the list or the calendar. */
+export const Box = ({
+  icon: Icon,
+  label,
+  children,
+  className = '',
+}: {
+  icon: LucideIcon;
+  label: string;
+  children: ReactNode;
+  className?: string;
+}) => (
+  <Label
+    className={`relative block font-normal [&_:is(input,select)]:!h-13 [&_:is(input,select)]:!rounded-xl [&_:is(input,select)]:!pt-5 [&_:is(input,select)]:!pb-0 [&_:is(input,select)]:!pl-12 [&_input]:relative [&_input::-webkit-calendar-picker-indicator]:absolute [&_input::-webkit-calendar-picker-indicator]:inset-0 [&_input::-webkit-calendar-picker-indicator]:size-full [&_input::-webkit-calendar-picker-indicator]:cursor-pointer [&_input::-webkit-calendar-picker-indicator]:opacity-0 ${className}`}
+  >
+    <span className="pointer-events-none absolute top-2 left-12 z-10 text-xs leading-none font-semibold text-primary">
+      {label}
+    </span>
+    <span className="pointer-events-none absolute top-2.5 left-3 z-10 flex h-8 items-center border-r border-border pr-2">
+      <Icon className="size-5 text-primary" aria-hidden />
+    </span>
+    {children}
+  </Label>
+);
+
 function Count({
   name,
   label,
@@ -41,6 +92,7 @@ function Count({
   set,
   max,
   one,
+  boxed = false,
 }: {
   name: string;
   label: string;
@@ -48,12 +100,15 @@ function Count({
   set: (n: number) => void;
   max: number;
   one: string;
+  boxed?: boolean;
 }) {
   return (
-    <div className="text-md font-semibold">
-      <span className="mb-1 block md:mb-1.5">{label}</span>
+    <div className={`text-md font-semibold ${boxed ? 'max-[359px]:col-span-2' : ''}`}>
+      {!boxed && <span className="mb-1 block md:mb-1.5">{label}</span>}
       <input type="hidden" name={name} value={n} />
-      <div className="flex h-11 items-center justify-between md:h-12 rounded-lg border border-input bg-white">
+      <div
+        className={`flex items-center justify-between border border-input bg-white ${boxed ? 'h-13 rounded-xl' : 'h-11 rounded-xl md:h-12'}`}
+      >
         <button
           type="button"
           aria-label={`One ${one} fewer`}
@@ -63,8 +118,9 @@ function Count({
         >
           <MinusIcon className="size-5" />
         </button>
-        <span aria-live="polite" className="text-lg">
-          {n}
+        <span className="text-center text-lg leading-tight">
+          {boxed && <span className="block text-xs leading-tight text-primary">{label}</span>}
+          <span aria-live="polite">{n}</span>
         </span>
         <button
           type="button"
@@ -80,6 +136,16 @@ function Count({
   );
 }
 
+/** React empties a form after its action runs, which would change the chosen cities. Sending it this way keeps them. */
+const keep = (act: (data: FormData) => void) => ({
+  action: act,
+  onSubmit: (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    startTransition(() => act(data));
+  },
+});
+
 /** Typed answers are kept in state, so an error never empties the form. */
 function useText<K extends string>(first: Record<K, string>) {
   const [v, setV] = useState(first);
@@ -90,25 +156,56 @@ function useText<K extends string>(first: Record<K, string>) {
   });
 }
 
-function Person({ bind }: { bind: (k: 'name' | 'mobile' | 'whatsapp') => ComponentProps<'input'> }) {
+function Person({
+  bind,
+  boxed = false,
+}: {
+  bind: (k: 'name' | 'mobile' | 'whatsapp') => ComponentProps<'input'>;
+  boxed?: boolean;
+}) {
   const [other, setOther] = useState(false);
+  const name = (
+    <Input
+      required
+      minLength={2}
+      maxLength={100}
+      autoComplete="name"
+      placeholder={boxed ? 'Full name' : undefined}
+      {...bind('name')}
+    />
+  );
+  const mobile = (
+    <Input
+      required
+      type="tel"
+      inputMode="tel"
+      autoComplete="tel"
+      maxLength={20}
+      placeholder="10-digit number"
+      {...bind('mobile')}
+    />
+  );
+  const whatsapp = <Input required type="tel" inputMode="tel" maxLength={20} {...bind('whatsapp')} />;
   return (
     <>
-      <Field label="Your name">
-        <Input required minLength={2} maxLength={100} autoComplete="name" {...bind('name')} />
-      </Field>
-      <Field label="Mobile number">
-        <Input
-          required
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          maxLength={20}
-          placeholder="10-digit number"
-          {...bind('mobile')}
-        />
-      </Field>
-      <label className="flex min-h-11 items-center gap-3 text-md sm:col-span-2">
+      {boxed ? (
+        <>
+          <Box icon={UserRoundIcon} label="Your name" className="@3xl:col-span-6">
+            {name}
+          </Box>
+          <Box icon={PhoneIcon} label="Mobile number" className="@3xl:col-span-6">
+            {mobile}
+          </Box>
+        </>
+      ) : (
+        <>
+          <Field label="Your name">{name}</Field>
+          <Field label="Mobile number">{mobile}</Field>
+        </>
+      )}
+      <label
+        className={`flex min-h-11 items-center gap-3 text-md ${boxed ? `@md:col-span-2 ${other ? '@3xl:col-span-12' : '@3xl:col-span-8'}` : 'sm:col-span-2'}`}
+      >
         <input
           type="checkbox"
           checked={other}
@@ -117,11 +214,16 @@ function Person({ bind }: { bind: (k: 'name' | 'mobile' | 'whatsapp') => Compone
         />
         My WhatsApp number is different
       </label>
-      {other && (
-        <Field label="WhatsApp number" className="sm:col-span-2">
-          <Input required type="tel" inputMode="tel" maxLength={20} {...bind('whatsapp')} />
-        </Field>
-      )}
+      {other &&
+        (boxed ? (
+          <Box icon={MessageCircleIcon} label="WhatsApp number" className="@md:col-span-2 @3xl:col-span-8">
+            {whatsapp}
+          </Box>
+        ) : (
+          <Field label="WhatsApp number" className="sm:col-span-2">
+            {whatsapp}
+          </Field>
+        ))}
     </>
   );
 }
@@ -139,7 +241,7 @@ function Problem({ state }: { state: FormState }) {
       ref={ref}
       role="alert"
       tabIndex={-1}
-      className="rounded-lg bg-[#fdeceb] px-4 py-3 font-semibold text-destructive"
+      className="rounded-xl bg-[#f8e6e1] px-4 py-3 font-semibold text-destructive"
     >
       {state.error}
     </p>
@@ -159,11 +261,7 @@ function Sent({ done, ads }: { done: NonNullable<FormState['done']>; ads: string
     if (done.whatsapp) location.assign(done.whatsapp);
   }, [done, ads]);
   return (
-    <div
-      ref={box}
-      role="status"
-      className="flex flex-col items-start gap-3 rounded-xl border border-border bg-white p-5 sm:p-8"
-    >
+    <div ref={box} role="status" className="flex flex-col items-start gap-3 card p-5 sm:p-8">
       <CheckCircle2Icon className="size-10 text-primary" />
       <h2 className="text-2xl">{done.title}</h2>
       {done.number && (
@@ -238,9 +336,9 @@ export function RequestForm({
   else if (known) about = `Estimate for ${q.cab?.name} and tax. Stay is extra.`;
   if (state.done) return <Sent done={state.done} ads={ads} />;
   return (
-    <form action={act} className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_340px]">
+    <form {...keep(act)} className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_340px]">
       <Trap />
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-white p-3.5 sm:gap-4 sm:grid-cols-2 sm:p-6">
+      <div className="grid grid-cols-1 gap-3 card p-3.5 sm:gap-4 sm:grid-cols-2 sm:p-6">
         {state.error && (
           <div className="sm:col-span-2">
             <Problem state={state} />
@@ -297,7 +395,7 @@ export function RequestForm({
         <Count name="people" label="Travellers" one="traveller" n={n} set={setN} max={50} />
         {!t && <Count name="days" label="Days" one="day" n={d} set={setD} max={30} />}
         {shut && (
-          <p className="rounded-lg bg-accent px-4 py-3 sm:col-span-2">
+          <p className="rounded-xl bg-accent px-4 py-3 sm:col-span-2">
             This road is usually open {monthRange(t.months)}. You can still send the request and we will suggest another
             route.
           </p>
@@ -324,7 +422,7 @@ export function RequestForm({
           </p>
         </div>
       </div>
-      <aside className="order-first rounded-xl bg-muted p-3.5 sm:p-6 lg:sticky lg:top-24 lg:order-none">
+      <aside className="order-first card p-3.5 sm:p-6 lg:sticky lg:top-24 lg:order-none">
         <h2 className="text-xl">{t?.name ?? special?.name ?? 'Your own plan'}</h2>
         <p className="mt-1 text-muted-foreground">
           {nice(date)}
@@ -393,7 +491,7 @@ export function QuickForm({
         </option>
       ));
   return (
-    <form action={act} className="grid grid-cols-2 gap-3">
+    <form {...keep(act)} className="grid grid-cols-2 gap-2.5">
       <Trap />
       {start.city && <input type="hidden" name="city" value={start.city} />}
       {state.error && (
@@ -401,18 +499,26 @@ export function QuickForm({
           <Problem state={state} />
         </div>
       )}
-      <Field label="Tour package" className="col-span-2">
-        <NativeSelect
-          name="trip"
-          value={tour}
-          onChange={e => {
-            setTour(e.target.value);
-            onPick(e.target.value);
-          }}
-        >
-          <optgroup label="Signature Packages">{list(false)}</optgroup>
-          <optgroup label="Special Packages">{list(true)}</optgroup>
-        </NativeSelect>
+      <div className="col-span-2">
+        <Box icon={LuggageIcon} label="Tour package">
+          <NativeSelect
+            name="trip"
+            required
+            value={tour}
+            onChange={e => {
+              setTour(e.target.value);
+              onPick(e.target.value);
+            }}
+          >
+            {!start.tour && (
+              <option value="" disabled>
+                Choose a package
+              </option>
+            )}
+            <optgroup label="Signature Packages">{list(false)}</optgroup>
+            <optgroup label="Special Packages">{list(true)}</optgroup>
+          </NativeSelect>
+        </Box>
         {t && t.days > 0 && t.sedan > 0 && (
           <span className="mt-1 block text-sm font-normal text-muted-foreground">
             {t.days} days,{' '}
@@ -423,27 +529,27 @@ export function QuickForm({
             {!sedanFits(n) && <span className="mt-0.5 block font-semibold text-foreground">{BIGGER}</span>}
           </span>
         )}
-      </Field>
-      <Field label="Your name" className="max-[359px]:col-span-2">
-        <Input required minLength={2} maxLength={100} autoComplete="name" {...bind('name')} />
-      </Field>
-      <Field label="Mobile number" className="max-[359px]:col-span-2">
+      </div>
+      <Box icon={UserRoundIcon} label="Your name" className="col-span-2 sm:col-span-1">
+        <Input required minLength={2} maxLength={100} autoComplete="name" placeholder="Full name" {...bind('name')} />
+      </Box>
+      <Box icon={PhoneIcon} label="Mobile number" className="col-span-2 sm:col-span-1">
         <Input
           required
           type="tel"
           inputMode="tel"
           autoComplete="tel"
           maxLength={20}
-          placeholder="10 digits"
+          placeholder="10-digit number"
           {...bind('mobile')}
         />
-      </Field>
-      <Count name="people" label="Travellers" one="traveller" n={n} set={setN} max={50} />
-      <Field label="Travel date">
-        <Input type="date" required min={min} max={addDays(min, 730)} className="px-2.5" {...date} />
-      </Field>
+      </Box>
+      <Count name="people" label="Travellers" one="traveller" n={n} set={setN} max={50} boxed />
+      <Box icon={CalendarDaysIcon} label="Travel date" className="max-[359px]:col-span-2">
+        <Input type="date" required min={min} max={addDays(min, 730)} className="pr-2" {...date} />
+      </Box>
       {shut && (
-        <p className="col-span-2 rounded-lg bg-accent px-3 py-2 text-sm">
+        <p className="col-span-2 rounded-xl bg-accent px-3 py-2 text-sm">
           This road is usually open {monthRange(t.months)}. Send the request and we will suggest another route.
         </p>
       )}
@@ -451,6 +557,7 @@ export function QuickForm({
         <Textarea rows={2} maxLength={1000} placeholder="Starting city, budget or questions" {...bind('note')} />
       </Field>
       <Button size="lg" disabled={busy} className="col-span-2 w-full">
+        <CalendarCheckIcon />
         {busy ? 'Sending…' : 'Plan my trip'}
       </Button>
     </form>
@@ -485,107 +592,134 @@ export function CabForm({ places, cabs, min, ads, from = '', to = '' }: CabFormP
   const a = bind('from');
   const b = bind('to');
   const start = bind('date');
+  const otherA = bind('otherFrom');
+  const otherB = bind('otherTo');
+  const swap = () => {
+    a.onChange({ target: { value: b.value } });
+    b.onChange({ target: { value: a.value } });
+    otherA.onChange({ target: { value: otherB.value } });
+    otherB.onChange({ target: { value: otherA.value } });
+  };
+  const wide = way === 'round' ? '@3xl:col-span-3' : '@3xl:col-span-4';
   const list = (skip: string) => places.filter(p => p !== skip);
   if (state.done) return <Sent done={state.done} ads={ads} />;
   return (
-    <form action={act} className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+    <form {...keep(act)} className="@container">
       <Trap />
-      {state.error && (
-        <div className="sm:col-span-2">
-          <Problem state={state} />
-        </div>
-      )}
-      <fieldset className="grid grid-cols-2 gap-2 sm:col-span-2">
-        <legend className="sr-only">Kind of ride</legend>
-        {(
-          [
-            ['one', 'One way'],
-            ['round', 'Round trip'],
-          ] as const
-        ).map(([k, t]) => (
-          <label
-            key={k}
-            className="flex h-11 cursor-pointer text-md md:h-12 md:text-base items-center justify-center rounded-lg border border-input font-semibold has-checked:border-sky has-checked:bg-sky has-checked:text-white has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
+      {/* The columns follow the width of the box, so the same form fits the popup and the full page. */}
+      <div className="grid grid-cols-1 gap-2.5 @md:grid-cols-2 @3xl:grid-cols-12 @3xl:gap-4">
+        {state.error && (
+          <div className="@md:col-span-2 @3xl:col-span-12">
+            <Problem state={state} />
+          </div>
+        )}
+        <fieldset className="@md:col-span-2 @3xl:col-span-12">
+          <legend className="sr-only">Trip type</legend>
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-secondary p-1 @3xl:w-80">
+            {(
+              [
+                ['one', 'One way'],
+                ['round', 'Round trip'],
+              ] as const
+            ).map(([k, t]) => {
+              const Mark = way === k ? CheckCircle2Icon : CircleIcon;
+              return (
+                <label
+                  key={k}
+                  className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg text-md font-semibold text-foreground has-checked:bg-primary has-checked:text-white has-checked:shadow-sm has-focus-visible:ring-2 has-focus-visible:ring-primary/45"
+                >
+                  <input
+                    type="radio"
+                    name="way"
+                    value={k}
+                    checked={way === k}
+                    onChange={() => setWay(k)}
+                    className="sr-only"
+                  />
+                  <Mark className="size-4.5" aria-hidden />
+                  {t}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+        <div className="relative grid gap-2.5 @md:col-span-2 @md:grid-cols-2 @md:gap-13 @3xl:col-span-12">
+          <Box icon={CircleDotIcon} label="From">
+            <NativeSelect required {...a}>
+              <option value="" disabled>
+                Pickup city
+              </option>
+              {list(b.value).map(p => (
+                <option key={p}>{p}</option>
+              ))}
+              <option value="other">Another place</option>
+            </NativeSelect>
+          </Box>
+          <Box icon={MapPinIcon} label="To">
+            <NativeSelect required {...b}>
+              <option value="" disabled>
+                Drop city
+              </option>
+              {list(a.value).map(p => (
+                <option key={p}>{p}</option>
+              ))}
+              <option value="other">Another place</option>
+            </NativeSelect>
+          </Box>
+          <button
+            type="button"
+            aria-label="Swap pickup and drop"
+            onClick={swap}
+            className="absolute top-1/2 right-12 z-10 grid size-11 -translate-y-1/2 @md:right-1/2 @md:translate-x-1/2 @md:shadow-none cursor-pointer place-items-center rounded-full border border-border bg-white text-sky shadow-md hover:bg-sky hover:text-white"
           >
-            <input
-              type="radio"
-              name="way"
-              value={k}
-              checked={way === k}
-              onChange={() => setWay(k)}
-              className="sr-only"
-            />
-            {t}
-          </label>
-        ))}
-      </fieldset>
-      <div className="grid grid-cols-2 gap-3 sm:col-span-2 sm:gap-4">
-        <Field label="From">
-          <NativeSelect required {...a}>
-            <option value="" disabled>
-              Pickup city
-            </option>
-            {list(b.value).map(p => (
-              <option key={p}>{p}</option>
-            ))}
-            <option value="other">Another place</option>
-          </NativeSelect>
-        </Field>
-        <Field label="To">
-          <NativeSelect required {...b}>
-            <option value="" disabled>
-              Drop city
-            </option>
-            {list(a.value).map(p => (
-              <option key={p}>{p}</option>
-            ))}
-            <option value="other">Another place</option>
-          </NativeSelect>
-        </Field>
+            <ArrowUpDownIcon className="size-5 @md:rotate-90" />
+          </button>
+        </div>
+        {a.value === 'other' && (
+          <Field label="Pickup place" className="@3xl:col-span-6">
+            <Input required maxLength={80} {...otherA} />
+          </Field>
+        )}
+        {b.value === 'other' && (
+          <Field label="Drop place" className="@3xl:col-span-6">
+            <Input required maxLength={80} {...otherB} />
+          </Field>
+        )}
+        <div className="grid grid-cols-2 gap-2.5 max-[359px]:grid-cols-1 @md:col-span-2 @3xl:contents">
+          <Box icon={CalendarDaysIcon} label="Pickup date" className={wide}>
+            <Input type="date" required min={min} max={addDays(min, 730)} className="pr-2" {...start} />
+          </Box>
+          <Box icon={ClockIcon} label="Pickup time" className={wide}>
+            <Input type="time" required className="pr-2" {...bind('time')} />
+          </Box>
+          {way === 'round' && (
+            <Box icon={CalendarDaysIcon} label="Return date" className={wide}>
+              <Input
+                type="date"
+                required
+                min={start.value || min}
+                max={addDays(start.value || min, 60)}
+                {...bind('back')}
+              />
+            </Box>
+          )}
+          <Box icon={CarFrontIcon} label="Car" className={`${way === 'round' ? '' : 'min-[360px]:col-span-2'} ${wide}`}>
+            <NativeSelect {...bind('cab')}>
+              <option value="">Any car</option>
+              {cabs.map(c => (
+                <option key={c.id} value={c.id}>
+                  {c.name}, {c.seats} seats
+                </option>
+              ))}
+            </NativeSelect>
+          </Box>
+        </div>
+        <Person bind={bind} boxed />
+        <Button size="lg" disabled={busy} className="h-13 w-full rounded-xl text-lg @md:col-span-2 @3xl:col-span-4">
+          <CalendarCheckIcon />
+          {busy ? 'Sending…' : 'Book Now'}
+        </Button>
       </div>
-      {a.value === 'other' && (
-        <Field label="Pickup place">
-          <Input required maxLength={80} {...bind('otherFrom')} />
-        </Field>
-      )}
-      {b.value === 'other' && (
-        <Field label="Drop place">
-          <Input required maxLength={80} {...bind('otherTo')} />
-        </Field>
-      )}
-      <div className="grid grid-cols-2 gap-3 sm:col-span-2 sm:gap-4">
-        <Field label="Pickup date">
-          <Input type="date" required min={min} max={addDays(min, 730)} className="px-2.5" {...start} />
-        </Field>
-        <Field label="Pickup time">
-          <Input type="time" required className="px-2.5" {...bind('time')} />
-        </Field>
-      </div>
-      {way === 'round' && (
-        <Field label="Return date">
-          <Input
-            type="date"
-            required
-            min={start.value || min}
-            max={addDays(start.value || min, 60)}
-            {...bind('back')}
-          />
-        </Field>
-      )}
-      <Field label="Car" className={way === 'round' ? '' : 'sm:col-span-2'}>
-        <NativeSelect {...bind('cab')}>
-          <option value="">Suggest one for me</option>
-          {cabs.map(c => (
-            <option key={c.id} value={c.id}>
-              {c.name}, {c.seats} seats
-            </option>
-          ))}
-        </NativeSelect>
-      </Field>
-      <Person bind={bind} />
-      <Button size="lg" disabled={busy} className="w-full sm:col-span-2">
-        {busy ? 'Sending…' : 'Request my cab'}
-      </Button>
     </form>
   );
 }
@@ -611,7 +745,7 @@ export function TripQuote({
   const q = quote(rules, { price: trip.sedan, days: trip.days, people: n, date, minSeats: trip.minSeats });
   const shut = !runsOn(trip.months, date);
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border bg-white p-3.5 md:gap-4 md:p-5 lg:sticky lg:top-24">
+    <div className="flex flex-col gap-3 card p-3.5 md:gap-4 md:p-5 lg:sticky lg:top-24">
       {trip.sedan > 0 && (
         <div>
           <p>
@@ -628,11 +762,11 @@ export function TripQuote({
       </Field>
       <Count name="people" label="Travellers" one="traveller" n={n} set={setN} max={50} />
       {shut && (
-        <p className="rounded-lg bg-accent px-4 py-3">
+        <p className="rounded-xl bg-accent px-4 py-3">
           This road is usually open {monthRange(trip.months)}. Ask us for another route.
         </p>
       )}
-      {trip.sedan > 0 && !fits && <p className="rounded-lg bg-accent px-4 py-3">{BIGGER}</p>}
+      {trip.sedan > 0 && !fits && <p className="rounded-xl bg-accent px-4 py-3">{BIGGER}</p>}
       {trip.sedan > 0 && fits && q.seasonCost > 0 && (
         <dl className="flex flex-col gap-1 border-t border-border pt-3 text-md md:pt-4 md:text-base">
           {(

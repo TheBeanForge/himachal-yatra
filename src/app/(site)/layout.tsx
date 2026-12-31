@@ -1,4 +1,5 @@
 import { PhoneIcon } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import Script from 'next/script';
 import { ContactBar, Header } from '@/components/header';
@@ -55,16 +56,19 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         {children}
       </main>
       {/* The same grid is used in both rows, so everything lines up. */}
-      <footer className="bg-foreground text-white">
+      <footer className="bg-navy text-white">
         <div className="mx-auto max-w-7xl px-4">
           <div className="grid grid-cols-1 gap-2.5 pt-4 pb-3 lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-8 lg:py-6">
-            <div>
-              <b className="text-lg leading-snug">Himachal Safar</b>
-              <p className="text-sm text-white/75">{contact.place}</p>
+            <div className="flex items-center gap-3">
+              <Image src="/assets/logo/logo-192.png" alt="" width={48} height={48} className="size-11 lg:size-12" />
+              <div>
+                <b className="text-lg leading-snug font-semibold tracking-[0.08em] uppercase">Himachal Safar</b>
+                <p className="text-sm text-white/75">{contact.place}</p>
+              </div>
             </div>
             <nav
               aria-label="Footer"
-              className="grid grid-cols-[auto_auto] justify-between gap-x-3 text-md font-medium max-[359px]:text-sm min-[360px]:grid-cols-2 min-[360px]:justify-normal sm:grid-cols-4 lg:flex lg:gap-8"
+              className="grid grid-cols-[auto_auto] justify-between gap-x-3 text-md font-medium max-[359px]:text-sm min-[360px]:grid-cols-2 min-[360px]:justify-normal sm:grid-cols-[repeat(4,auto)] sm:justify-between lg:flex lg:gap-8"
             >
               {[
                 ['/trips', 'Tour Packages'],
@@ -81,7 +85,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
                 </Link>
               ))}
             </nav>
-            <div className="grid grid-cols-[auto_auto] justify-between gap-x-3 text-md font-medium max-[359px]:text-sm min-[360px]:grid-cols-2 min-[360px]:justify-normal sm:grid-cols-4 lg:flex lg:flex-col lg:items-end">
+            <div className="grid grid-cols-[auto_auto] justify-between gap-x-3 text-md font-medium max-[359px]:text-sm min-[360px]:grid-cols-2 min-[360px]:justify-normal sm:grid-cols-[repeat(4,auto)] sm:justify-between lg:flex lg:flex-col lg:items-end">
               {contact.phones.map(p => (
                 <a
                   key={p.href}

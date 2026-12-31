@@ -10,7 +10,7 @@ const clip = (s: string, n: number) => (s.length <= n ? s : s.slice(0, n).replac
 export function meta(o: { path: string; title: string; description: string; image?: string }): Metadata {
   const title = o.title.includes(BRAND) ? o.title : `${o.title} | ${BRAND}`;
   const description = clip(o.description, 300);
-  const image = abs(o.image || '/photos/share-manali.jpg');
+  const image = abs(o.image || '/assets/photos/share-manali.jpg');
   return {
     metadataBase: new URL(SITE),
     title,
@@ -73,8 +73,8 @@ export async function agencyLd(reviews: Review[] = []) {
     '@id': SITE + '/#travelagency',
     name: BRAND,
     url: SITE + '/',
-    logo: abs('/brand/mark-512.png'),
-    image: abs('/photos/share-manali.jpg'),
+    logo: abs('/assets/logo/logo-512.png'),
+    image: abs('/assets/photos/share-manali.jpg'),
     description: 'Private Himachal trips with cab, driver and stay, planned from Bilaspur.',
     telephone: phone,
     email: s.agency_email || undefined,

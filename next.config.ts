@@ -62,7 +62,7 @@ const config: NextConfig = {
           { key: 'Cache-Control', value: 'no-store' },
         ],
       },
-      { source: '/photos/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }] },
+      { source: '/assets/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }] },
     ];
   },
 };

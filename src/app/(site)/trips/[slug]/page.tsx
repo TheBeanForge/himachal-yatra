@@ -197,7 +197,7 @@ export default async function TripPage({
               <h2 style={{ marginBottom: 14 }}>Photos</h2>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {gallery.map(g => (
-                  <div key={g.id} className="relative aspect-4/3 overflow-hidden rounded-lg bg-muted">
+                  <div key={g.id} className="relative aspect-4/3 overflow-hidden rounded-2xl bg-muted">
                     <Image
                       src={photo(g.photo)}
                       alt={g.caption || `${t.name} photo`}

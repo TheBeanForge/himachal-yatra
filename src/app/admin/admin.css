@@ -4,7 +4,7 @@
   min-height: 100vh;
 }
 .adm > aside {
-  background: var(--ink);
+  background: var(--deep);
   color: #fff;
   padding: 22px 16px;
   display: flex;
@@ -23,7 +23,7 @@
   justify-content: space-between;
   text-decoration: none;
   padding: 9px 10px;
-  border-radius: 8px;
+  border-radius: 12px;
   font-weight: 500;
   border: 0;
   background: none;
@@ -32,7 +32,7 @@
   width: 100%;
 }
 .adm aside a:hover {
-  background: #1d4a6e;
+  background: var(--sky-d);
   color: #fff;
 }
 .adm aside a[aria-current] {
@@ -41,11 +41,11 @@
 }
 .adm aside p {
   font-size: 14px;
-  color: #b9cbd9;
+  color: #c9dcf2;
   padding: 14px 10px 4px;
 }
 .count {
-  background: #ffe08a;
+  background: #efe0b4;
   color: #3d2c00;
   border-radius: 6px;
   padding: 0 8px;
@@ -101,11 +101,11 @@
   white-space: nowrap;
 }
 .pill.good {
-  background: #d9f3df;
-  color: #0f4a25;
+  background: #e3f3dc;
+  color: var(--brand);
 }
 .pill.wait {
-  background: #ffe08a;
+  background: #efe0b4;
   color: #3d2c00;
 }
 .pill.new {
@@ -176,7 +176,7 @@
 .monthpick span {
   display: block;
   padding: 8px 13px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--pale);
   font-weight: 600;
 }
@@ -205,14 +205,14 @@
   border: 0;
   background: var(--pale);
   color: var(--brand-d);
-  border-radius: 8px;
+  border-radius: 12px;
   min-height: 44px;
   min-width: 44px;
   font-weight: 700;
   padding: 0 12px;
 }
 .mini.bad {
-  background: #ffe3df;
+  background: #f8e6e1;
   color: #7a1710;
 }
 .pick {
@@ -227,7 +227,7 @@
 .pick button {
   padding: 0;
   border: 3px solid transparent;
-  border-radius: 8px;
+  border-radius: 12px;
   overflow: hidden;
   background: none;
 }
@@ -240,8 +240,9 @@
   object-fit: cover;
 }
 .google {
+  background: #fff;
   border: 1.5px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 18px 20px;
   font-family: arial, sans-serif;
   max-width: 640px;
@@ -266,7 +267,7 @@
 .upload {
   margin-top: 20px;
   background: var(--pale);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 18px 20px;
   display: flex;
   flex-wrap: wrap;
@@ -292,7 +293,7 @@
   width: 100%;
   height: 160px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: 12px;
 }
 .checks {
   list-style: none;
@@ -315,7 +316,7 @@
 }
 .loginbox form {
   background: #fff;
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 32px;
   width: min(400px, 100%);
   display: grid;
@@ -352,7 +353,7 @@
     min-height: 46px;
     align-items: center;
     padding: 0 16px;
-    background: #1d4a6e;
+    background: var(--sky-d);
     font-weight: 700;
   }
   .adm-nav {
@@ -439,7 +440,7 @@
   .adm .form > div:last-child:has(> .btn:only-child) {
     position: sticky;
     bottom: 0;
-    background: #fff;
+    background: var(--page);
     padding: 10px 0;
     border-top: 1.5px solid var(--line);
     z-index: 4;

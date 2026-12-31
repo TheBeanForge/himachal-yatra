@@ -1,3 +1,5 @@
+import { CarFrontIcon } from 'lucide-react';
+import { BoxHead } from '@/components/box-head';
 import { JsonLd } from '@/components/parts';
 import { CabForm } from '@/components/request-form';
 import { cabPlaces, getTracking, getVehicles } from '@/lib/content';
@@ -25,18 +27,25 @@ export default async function Cabs({ searchParams }: { searchParams: Promise<Q> 
           areaServed: { '@type': 'State', name: 'Himachal Pradesh' },
         }}
       />
-      <h1 className="sr-only">One way and round trip cabs</h1>
-      <section className="page-sec !mt-4 md:!mt-8">
-        <div className="mx-auto max-w-2xl rounded-xl border border-border p-3.5 sm:p-6">
-          <CabForm
-            key={`${q.from}-${q.to}`}
-            places={places}
-            cabs={cabs}
-            min={today()}
-            ads={ads}
-            from={known(q.from)}
-            to={known(q.to)}
+      <section className="page-sec !mt-4 sm:!mt-8">
+        <div className="mx-auto card max-w-lg overflow-hidden">
+          <BoxHead
+            as="h1"
+            icon={CarFrontIcon}
+            title="One way & round trip cabs"
+            text="Tell us your route. We share the price on WhatsApp."
           />
+          <div className="p-3.5 md:p-5">
+            <CabForm
+              key={`${q.from}-${q.to}`}
+              places={places}
+              cabs={cabs}
+              min={today()}
+              ads={ads}
+              from={known(q.from)}
+              to={known(q.to)}
+            />
+          </div>
         </div>
       </section>
     </>

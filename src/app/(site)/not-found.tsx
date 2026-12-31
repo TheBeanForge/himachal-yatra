@@ -6,11 +6,11 @@ export default function NotFound() {
     <>
       <title>Page not found | Himachal Safar</title>
       <Hero
-        img="/photos/peaks.webp"
+        img="/assets/photos/peaks.webp"
         title="Page not found"
         text="This page has moved or does not exist. Try one of these."
       />
-      <section className="sec wrap">
+      <section className="page-sec wrap !mt-2">
         <Link className="btn" href="/trips">
           See all trips
         </Link>

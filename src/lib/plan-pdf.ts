@@ -8,20 +8,20 @@ import { getTrips, type Trip } from './content';
 import { lines, monthRange, rs } from './format';
 import { uploadDir } from './upload';
 
-const INK = '#12283a';
-const MUTE = '#465c6c';
-const GREEN = '#15713a';
-const BLUE = '#1b57a8';
-const LINE = '#dbe5ec';
-const PALE = '#e9f5ed';
+const INK = '#23272e';
+const MUTE = '#535c68';
+const GREEN = '#2c7a12';
+const BLUE = '#0b57a4';
+const LINE = '#dde6f0';
+const PALE = '#fdf1d6';
 const M = 44;
 const root = (...p: string[]) => path.join(/*turbopackIgnore: true*/ process.cwd(), ...p);
 
 const picture = (t: Trip) =>
   !t.photo
-    ? root('public/photos/ridge.webp')
+    ? root('public/assets/photos/ridge.webp')
     : t.photo.startsWith('site:')
-      ? root('public/photos', path.basename(t.photo.slice(5)))
+      ? root('public/assets/photos', path.basename(t.photo.slice(5)))
       : path.join(uploadDir(), path.basename(t.photo));
 
 /** The day plan a guest can keep: made from what the admin wrote for the trip, so it is never out of date. */
@@ -56,7 +56,7 @@ async function draw(t: Trip): Promise<Buffer> {
   const tall = (s: string, size: number, font: string, width: number) =>
     doc.font(font).fontSize(size).heightOfString(s, { width });
 
-  doc.image(root('public/brand/mark-192.png'), M, M - 8, { width: 46 });
+  doc.image(root('public/assets/logo/logo-192.png'), M, M - 8, { width: 46 });
   doc
     .font(bold)
     .fontSize(17)

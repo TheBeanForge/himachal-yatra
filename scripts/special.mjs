@@ -65,7 +65,7 @@ if (!(await q("SELECT 1 FROM photos WHERE destination='certificates'")).length) 
 }
 
 // The place circles on the home page, set up once. After that they are managed in the admin under Places.
-if (!(await q("SELECT 1 FROM destinations WHERE dest_key='jibhi'")).length) {
+if (!(await q("SELECT 1 FROM destinations WHERE dest_key='kufri'")).length) {
   const PLACES = [
     ['shimla', 'Shimla', 'church'],
     ['dharamshala', 'Dharamshala', 'stadium'],
@@ -75,10 +75,15 @@ if (!(await q("SELECT 1 FROM destinations WHERE dest_key='jibhi'")).length) {
     ['jibhi', 'Jibhi', 'green'],
     ['dalhousie', 'Dalhousie', 'tea'],
     ['sissu', 'Sissu', 'road'],
+    ['kufri', 'Kufri', 'snowtown'],
+    ['solang-valley', 'Solang Valley', 'ridge'],
+    ['mcleodganj', 'McLeodganj', 'redpeaks'],
+    ['kheerganga', 'Kheerganga', 'camp'],
+    ['rohtang-pass', 'Rohtang Pass', 'trek'],
   ];
   for (const [i, [key, name, pic]] of PLACES.entries())
     await q(
-      'INSERT INTO destinations (dest_key, name, photo, sort_order, active) VALUES (?,?,?,?,1) ON DUPLICATE KEY UPDATE photo=VALUES(photo), sort_order=VALUES(sort_order)',
+      'INSERT INTO destinations (dest_key, name, photo, sort_order, active) VALUES (?,?,?,?,1) ON DUPLICATE KEY UPDATE photo=COALESCE(photo, VALUES(photo)), sort_order=VALUES(sort_order)',
       [key, name, `site:${pic}.webp`, i + 1],
     );
   console.log('Place circles ready.');

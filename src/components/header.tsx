@@ -43,10 +43,18 @@ export function Header({ contact }: { contact: Contact }) {
     <header className="sticky top-0 z-40 border-b border-border bg-white">
       <div className="mx-auto flex h-13 max-w-7xl items-center gap-4 px-4 md:h-16 lg:h-20">
         <Link href="/" className="mr-auto flex items-center gap-2.5 no-underline">
-          <Image src="/brand/mark-96.png" alt="" width={48} height={48} className="size-8 md:size-11 lg:size-12" />
+          <Image
+            src="/assets/logo/logo-192.png"
+            alt=""
+            width={48}
+            height={48}
+            className="size-8 md:size-11 lg:size-12"
+          />
           <span className="leading-tight">
-            <b className="block text-base leading-tight tracking-tight text-sky lg:text-xl">Himachal Safar</b>
-            <span className="block text-xs text-muted-foreground">Explore. Experience. Escape.</span>
+            <b className="block text-base leading-tight font-semibold tracking-[0.12em] text-sky uppercase lg:text-xl">
+              Himachal Safar
+            </b>
+            <span className="block text-xs text-sky">Explore. Experience. Escape.</span>
           </span>
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-6 font-semibold lg:flex">
@@ -61,7 +69,7 @@ export function Header({ contact }: { contact: Contact }) {
                   onKeyDown={() => {
                     byMouse.current = false;
                   }}
-                  className="focus-visible:!rounded-none flex cursor-pointer items-center gap-1 border-b-2 border-transparent py-2 font-semibold hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary"
+                  className="focus-visible:!outline-none focus-visible:border-sky focus-visible:bg-secondary flex cursor-pointer items-center gap-1 border-b-2 border-transparent py-2 font-semibold hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary"
                 >
                   {t}
                   <ChevronDownIcon className="size-4" />
@@ -89,7 +97,7 @@ export function Header({ contact }: { contact: Contact }) {
                 key={h}
                 href={h}
                 aria-current={here(h)}
-                className="focus-visible:!rounded-none border-b-2 border-transparent py-2 no-underline hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary"
+                className="focus-visible:!outline-none focus-visible:border-sky focus-visible:bg-secondary border-b-2 border-transparent py-2 no-underline hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary"
               >
                 {t}
               </Link>
@@ -211,7 +219,7 @@ export function ContactBar({ contact, site }: { contact: Contact; site: string }
         <Button
           asChild
           size="lg"
-          className="fixed right-6 bottom-6 z-30 hidden rounded-full shadow-lg no-underline lg:inline-flex"
+          className="fixed right-6 bottom-6 z-30 hidden border border-white/30 shadow-lg no-underline lg:inline-flex"
         >
           <a href={chat} target="_blank" rel="noopener">
             <MessageCircleIcon className="size-6" />

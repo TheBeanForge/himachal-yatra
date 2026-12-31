@@ -1,4 +1,13 @@
-import { MailIcon, MapPinIcon, MessageCircleIcon, PhoneIcon } from 'lucide-react';
+import {
+  HeadsetIcon,
+  MailIcon,
+  MapPinIcon,
+  MessageCircleIcon,
+  MessageSquareTextIcon,
+  PhoneIcon,
+  type LucideIcon,
+} from 'lucide-react';
+import { BoxHead } from '@/components/box-head';
 import { AskForm } from '@/components/forms';
 import { JsonLd } from '@/components/parts';
 import { getContact } from '@/lib/contact';
@@ -7,61 +16,83 @@ import { agencyLd, crumbs, pageMeta } from '@/lib/seo';
 
 export const generateMetadata = () => pageMeta('/contact');
 
+const Line = ({
+  icon: Icon,
+  label,
+  text,
+  strong,
+}: {
+  icon: LucideIcon;
+  label: string;
+  text: string;
+  strong?: boolean;
+}) => (
+  <>
+    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-secondary text-primary">
+      <Icon aria-hidden className="size-5" />
+    </span>
+    <span className="mr-auto min-w-0">
+      <span className="block text-xs font-semibold text-primary">{label}</span>
+      <span className={`block break-words text-foreground ${strong ? 'text-lg font-semibold' : 'text-md'}`}>
+        {text}
+      </span>
+    </span>
+  </>
+);
+
 export default async function Contact() {
   const c = await getContact();
-  const row =
-    'flex min-h-16 items-center justify-between gap-3 border-t border-border px-4 py-3 no-underline sm:px-6 lg:min-h-20';
-  const pill =
-    'inline-flex h-11 w-30 shrink-0 items-center justify-center gap-2 rounded-lg text-md font-semibold text-white sm:w-36';
-  const small = 'flex min-h-12 items-center gap-3 border-t border-border px-4 py-2.5 text-md no-underline sm:px-6';
+  const card = 'card flex flex-col overflow-hidden';
   // The whole row can be tapped, not only the button.
+  const row =
+    'flex min-h-18 flex-1 items-center gap-3 border-t border-border px-3.5 py-3 no-underline first:border-t-0 md:px-5';
+  const pill =
+    'inline-flex h-11 w-28 shrink-0 items-center justify-center gap-2 rounded-xl text-md font-semibold text-white sm:w-34';
   return (
     <>
       <JsonLd data={crumbs([['Contact Us', '/contact']])} />
       <JsonLd data={await agencyLd()} />
       <h1 className="sr-only">Contact us</h1>
-      <section className="page-sec grid grid-cols-1 items-start gap-5 !mt-4 md:!mt-8 lg:!mt-10 lg:grid-cols-2 lg:gap-8">
-        <div className="overflow-hidden rounded-xl border border-border bg-white shadow-sm">
-          <div className="px-4 py-3.5 sm:px-6 sm:py-5">
-            <h2 className="text-2xl">Talk to us</h2>
-            <p className="mt-0.5 text-md text-muted-foreground">Open 24/7, every day</p>
+      <section className="page-sec grid grid-cols-1 gap-5 !mt-4 sm:!mt-8 lg:grid-cols-2 lg:gap-6">
+        <div className={card}>
+          <BoxHead icon={HeadsetIcon} title="Talk to us" text="Open 24/7, every day" />
+          <div className="flex flex-1 flex-col">
+            {c.phones.map(p => (
+              <a key={p.href} href={p.href} aria-label={`Call ${p.text}`} className={row}>
+                <Line icon={PhoneIcon} label="Phone" text={p.text} strong />
+                <span className={`${pill} bg-sky`}>
+                  <PhoneIcon aria-hidden className="size-4.5" />
+                  Call
+                </span>
+              </a>
+            ))}
+            {c.wa && (
+              <a
+                href={waHref(c.wa, 'Hi, I would like to plan a Himachal trip.')}
+                target="_blank"
+                rel="noopener"
+                aria-label="Chat with us on WhatsApp"
+                className={row}
+              >
+                <Line icon={MessageCircleIcon} label="WhatsApp" text="Chat with us" strong />
+                <span className={`${pill} bg-primary`}>
+                  <MessageCircleIcon aria-hidden className="size-4.5" />
+                  Chat
+                </span>
+              </a>
+            )}
+            {c.email && (
+              <a href={`mailto:${c.email}`} className={row}>
+                <Line icon={MailIcon} label="Email" text={c.email} />
+              </a>
+            )}
+            <div className={row}>
+              <Line icon={MapPinIcon} label="Office" text={c.place} />
+            </div>
           </div>
-          {c.phones.map(p => (
-            <a key={p.href} href={p.href} aria-label={`Call ${p.text}`} className={row}>
-              <b className="text-lg whitespace-nowrap sm:text-xl">{p.text}</b>
-              <span className={`${pill} bg-sky`}>
-                <PhoneIcon className="size-4.5" />
-                Call
-              </span>
-            </a>
-          ))}
-          {c.wa && (
-            <a
-              href={waHref(c.wa, 'Hi, I would like to plan a Himachal trip.')}
-              target="_blank"
-              rel="noopener"
-              aria-label="Chat with us on WhatsApp"
-              className={row}
-            >
-              <b className="text-lg sm:text-xl">Chat with us</b>
-              <span className={`${pill} bg-primary`}>
-                <MessageCircleIcon className="size-4.5" />
-                WhatsApp
-              </span>
-            </a>
-          )}
-          {c.email && (
-            <a href={`mailto:${c.email}`} className={small}>
-              <MailIcon className="size-5 shrink-0 text-sky" />
-              <span className="min-w-0 break-words">{c.email}</span>
-            </a>
-          )}
-          <p className={small}>
-            <MapPinIcon className="size-5 shrink-0 text-sky" />
-            {c.place}
-          </p>
         </div>
-        <div className="rounded-xl bg-secondary p-4 sm:p-6">
+        <div className={card}>
+          <BoxHead icon={MessageSquareTextIcon} title="Send a question" text="We reply on WhatsApp." />
           <AskForm />
         </div>
       </section>

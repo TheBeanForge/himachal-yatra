@@ -63,18 +63,13 @@ export function QuickBook({ tours, contact, ads }: { tours: QuickTour[]; contact
           onInteractOutside={e => e.preventDefault()}
           className={`${popupBox} max-h-[94dvh] max-w-lg`}
         >
-          <div className="flex items-center gap-2 bg-[#0d2f5c]/90 py-2 pr-2 pl-4 text-white">
+          <div className="flex items-center gap-2 bg-ice py-2 pr-2 pl-4">
             <div className="mr-auto min-w-0">
-              <Dialog.Title className="text-lg leading-snug md:text-xl">Plan your trip</Dialog.Title>
-              <p className="text-sm text-white/80">Fill this in and we reply on WhatsApp.</p>
+              <Dialog.Title className="text-lg leading-snug text-navy md:text-xl">Plan your trip</Dialog.Title>
+              <p className="text-sm">Fill this in and we reply on WhatsApp.</p>
             </div>
             <Dialog.Close asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Close"
-                className="text-white hover:bg-white/15 hover:text-white"
-              >
+              <Button variant="ghost" size="icon" aria-label="Close" className="text-navy hover:bg-white">
                 <XIcon className="size-6" />
               </Button>
             </Dialog.Close>
