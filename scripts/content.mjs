@@ -29,7 +29,7 @@ export const trips = {
 export const included = 'Stay for every night of the trip\nPrivate cab for all days\nDriver, fuel and trip planning';
 export const notIncluded = 'Meals\nEntry tickets and activities\nPersonal expenses';
 export const packing = 'Warm jacket and one thermal layer\nShoes with grip, plus spare socks\nSunglasses and sunscreen\nTablets for travel sickness on hill bends\nPhoto ID for every adult';
-export const tripFaqs = [['Can we change a stop?', 'Yes, it is your own cab. Ask before pickup so we can check the road and timing.'], ['Is it fine for grandparents and small children?', 'Tell us their ages when you ask. We suggest shorter drives and more stops, and we say so if a route is too high or too long.'], ['When do we pay?', 'You pay an advance only after we confirm the road, cab and stays. The rest is paid as agreed on your quote.']];
+export const tripFaqs = [['Can we change a stop?', 'Yes, it is your own cab. Ask before pickup so we can check the road and timing.'], ['Is it fine for grandparents and small children?', 'Tell us their ages when you ask. We suggest shorter drives and more stops, and we say so if a route is too high or too long.']];
 export const highFaqs = [['Which cab do we get?', 'An SUV. We do not send sedans on this road.'], ['What about altitude?', 'The plan climbs in steps. Tell us about any heart, lung or pregnancy concern first, and speak to your doctor before you book.'], ['What if the road closes?', 'If we cancel for snow, landslides or a closed road, you choose a full refund of the advance or new dates.']];
 export const roads = [
   ['Atal Tunnel', 'Manali to Lahaul', 3100, '1,2,3,4,5,6,7,8,9,10,11,12', 'Heavy snow can stop traffic for a day or two.'],
@@ -61,12 +61,13 @@ export const pages = [
   ['/tours', 'Tour types', 'Himachal Tours: School, Family, Honeymoon & More', 'Himachal tours for schools, offices, families, couples, trekkers and pilgrims. Pick your group and see private trips with cab, driver and stay.', null],
   ['/trips', 'All trips', 'Himachal Tour Packages: Prices and Day Plans', 'Compare Himachal tour packages by price and days. Private cab, driver and stay on every trip, with the total for your group shown up front.', null],
   ['/destinations', 'Destinations', 'Places to Visit in Himachal Pradesh', 'Manali, Shimla, Dharamshala, Dalhousie and Spiti: what to see, when to go and how long the drive takes from Delhi and Chandigarh.', null],
-  ['/cabs', 'Cabs', 'Himachal Taxi Service: Cab Rates per Day', 'Hire a private cab with a mountain driver in Himachal. Day rates for sedans, SUVs and Tempo Travellers, with pickup from Delhi and Chandigarh.', null],
+  ['/cabs', 'Cabs', 'One Way and Round Trip Cabs in Himachal', 'Hire a private cab with a mountain driver in Himachal. One way and round trip cabs: sedans, SUVs and Tempo Travellers, with pickup from Delhi and Chandigarh.', null],
   ['/roads', 'Roads', 'Rohtang, Spiti and Leh Road Status by Month', 'See when Rohtang Pass, Kunzum Pass, Sach Pass and the Manali to Leh road usually open and close, with the latest note from our drivers.', null],
   ['/guides', 'Guides', 'Himachal Travel Guides from Local Planners', 'Short, practical guides on packing, road trips and choosing between hill towns, written by the people who plan the trips.', null],
   ['/stories', 'Stories', 'Traveller Stories and Reviews', 'Reviews and photos from guests who travelled across Himachal with us, in their own words.', null],
   ['/about', 'About us', 'About Himachal Safar, Bilaspur Travel Planners', 'Himachal Safar is a travel desk in Bilaspur, founded by Vishal Thakur and Abhishek Thakur. See how we plan safe private trips in the hills.', null],
   ['/contact', 'Contact', 'Contact Himachal Safar', 'Call or WhatsApp Himachal Safar from 9am to 9pm, or send your question. We are in Bilaspur, Himachal Pradesh.', null],
+  ['/certificates', 'Certificates', 'Certificates and Registration', 'Registration papers and certificates of Himachal Safar, a travel company in Bilaspur, Himachal Pradesh.', null],
   ['/find-my-trip', 'Find my trip', 'Find the Right Himachal Trip', 'Choose your month, days and mood, and see the Himachal trips that fit.', null],
   ['/book', 'Book', 'Plan Your Himachal Trip', 'Send your dates and group size. We check the road and reply on WhatsApp with a confirmed price.', null],
   ['/cancellation', 'Cancellation and refunds', 'Cancellation and Refund Policy', 'Refund tiers by notice period, free rescheduling, and what happens when weather or road closures stop a trip.', policy.cancellation],

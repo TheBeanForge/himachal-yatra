@@ -27,7 +27,7 @@ export async function agencyLd(reviews: Review[] = []) {
   const s = await getSettings(), phone = isPlaceholderPhone(s.agency_phone || '') ? undefined : s.agency_phone;
   return {
     '@context': 'https://schema.org', '@type': 'TravelAgency', '@id': SITE + '/#travelagency', name: BRAND, url: SITE + '/', logo: abs('/brand/mark-512.png'), image: abs('/photos/share-manali.jpg'),
-    description: 'Private Himachal trips with cab, driver and stay, planned from Bilaspur.', telephone: phone, email: s.agency_email || undefined, priceRange: '₹₹', currenciesAccepted: 'INR', paymentAccepted: 'Cash, UPI, Bank Transfer', knowsLanguage: ['en', 'hi'],
+    description: 'Private Himachal trips with cab, driver and stay, planned from Bilaspur.', telephone: phone, email: s.agency_email || undefined, priceRange: '₹₹', currenciesAccepted: 'INR', knowsLanguage: ['en', 'hi'],
     founder: (s.founders || '').split(/&|,/).map(n => n.trim()).filter(Boolean).map(name => ({ '@type': 'Person', name })),
     address: { '@type': 'PostalAddress', addressLocality: (s.agency_location || 'Bilaspur').split(',')[0].trim(), addressRegion: 'Himachal Pradesh', addressCountry: 'IN' },
     areaServed: ['Manali', 'Shimla', 'Dharamshala', 'Dalhousie', 'Spiti Valley', 'Kullu', 'Kasol', 'McLeod Ganj', 'Khajjiar', 'Chandigarh', 'Delhi'].map(name => ({ '@type': 'Place', name })),

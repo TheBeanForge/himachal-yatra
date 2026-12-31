@@ -18,7 +18,7 @@ const cols = {
   destinations: { altitude_m: 'INT NULL', tagline: 'VARCHAR(200) NULL', photo: 'VARCHAR(255) NULL', about: 'TEXT NULL', highlights: 'LONGTEXT NULL', seasons: 'LONGTEXT NULL', roads_in: 'LONGTEXT NULL', notes: 'LONGTEXT NULL', show_page: 'TINYINT(1) NOT NULL DEFAULT 0', seo_title: 'VARCHAR(120) NULL', seo_description: 'VARCHAR(320) NULL' },
   vehicles: { old_rate: 'DECIMAL(10,2) NULL', photo: 'VARCHAR(255) NULL', sort_order: 'INT NOT NULL DEFAULT 0', best_for: 'VARCHAR(160) NULL' },
   routes: { slug: 'VARCHAR(160) NULL UNIQUE', about: 'TEXT NULL', stops: 'TEXT NULL', active: 'TINYINT(1) NOT NULL DEFAULT 1', seo_title: 'VARCHAR(120) NULL', seo_description: 'VARCHAR(320) NULL', updated_at: 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP' },
-  booking_enquiries: { deleted_at: 'DATETIME NULL', is_read: 'TINYINT(1) NOT NULL DEFAULT 0' },
+  booking_enquiries: { whatsapp: 'VARCHAR(20) NULL', pickup_time: 'VARCHAR(5) NULL', deleted_at: 'DATETIME NULL', is_read: 'TINYINT(1) NOT NULL DEFAULT 0' },
 };
 for (const [t, cs] of Object.entries(cols)) {
   const have = new Set((await q(`SHOW COLUMNS FROM \`${t}\``)).map(c => c.Field));

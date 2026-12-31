@@ -7,7 +7,7 @@ import { redirect } from 'next/navigation';
 import { allow, can, clientIp, endSession, log, requireUser, startSession, currentUser } from '@/lib/auth';
 import { clearContent } from '@/lib/cache';
 import { rows, run } from '@/lib/db';
-import { isDate, slugify, today } from '@/lib/format';
+import { isDate, slugify } from '@/lib/format';
 import { section, STATUS, type Field } from '@/lib/sections';
 import { savePhoto, uploadDir } from '@/lib/upload';
 export type State = { error?: string; ok?: string };
@@ -59,7 +59,6 @@ export async function saveItem(key: string, id: number, _: State, f: FormData): 
     if (key === 'cabs' && !(parseInt(String(data.seating_capacity)) > 0)) throw new Error('Seats should start with a number, like 7+1.');
     const cut = Number(data.old_price ?? data.old_rate ?? 0), sell = Number(data.price_per_person ?? data.daily_rate ?? 0); if (cut > 0 && cut <= sell) throw new Error('The old price should be higher than the price now. Leave it 0 to hide it.');
     if (key === 'trips' && !data.duration_nights) data.duration_nights = Math.max(0, Number(data.duration_days) - 1);
-    if (key === 'guides' && data.status === 'published' && !old?.published_at) data.published_at = new Date().toISOString().slice(0, 19).replace('T', ' ');
     if (key === 'redirects') { const from = '/' + String(data.from_path).replace(/^https?:\/\/[^/]+/, '').replace(/^\/+|\/+$/g, ''), to = String(data.to_path); if (!/^\/(?!\/)/.test(to)) throw new Error('The new address should start with one /'); if (from === to || from === '/') throw new Error('Please check both addresses.'); data.from_path = from; }
     const ks = Object.keys(data), vs = ks.map(k => data[k]);
     if (id) await run(`UPDATE \`${s.table}\` SET ${ks.map(k => `\`${k}\`=?`).join(', ')} WHERE id=?`, [...vs, id]);
@@ -75,7 +74,7 @@ export async function saveItem(key: string, id: number, _: State, f: FormData): 
 export async function deleteItem(key: string, id: number) {
   const s = section(key); if (!s || s.remove === false) return;
   const u = await requireUser(s.role === 'staff' ? 'admin' : s.role), old = (await rows<Record<string, any>>(`SELECT * FROM \`${s.table}\` WHERE id=?`, [id]))[0];
-  if (old) { await run(`DELETE FROM \`${s.table}\` WHERE id=?`, [id]); if (['trips', 'tours', 'cab-routes', 'guides', 'places'].includes(key)) await addRedirect(s.path!(old), { trips: '/trips', tours: '/tours', 'cab-routes': '/cabs', guides: '/guides', places: '/destinations' }[key]!); await log(u, 'delete', `${s.one}: ${old[s.name]}`); fresh(); }
+  if (old) { await run(`DELETE FROM \`${s.table}\` WHERE id=?`, [id]); if (key === 'trips') await addRedirect(s.path!(old), '/trips'); await log(u, 'delete', `${s.one}: ${old[s.name]}`); fresh(); }
   redirect(`/admin/${key}`);
 }
 export async function setReview(id: number, status: string) { const u = await requireUser('admin'); if (!['approved', 'rejected', 'pending'].includes(status)) return; await run('UPDATE reviews SET status=? WHERE id=?', [status, id]); await log(u, 'review', `#${id} ${status}`); fresh(); }
@@ -105,17 +104,17 @@ export async function addPhoto(f: FormData): Promise<{ error?: string; name?: st
 export async function editPhoto(id: number, _: State, f: FormData): Promise<State> { await requireUser('admin'); await run('UPDATE photos SET caption=?, destination=? WHERE id=?', [val(f, 'caption', 200), slugify(val(f, 'destination', 50)) || 'general', id]); fresh(); return { ok: 'Saved.' }; }
 export async function deletePhoto(id: number, _: State, _f: FormData): Promise<State> {
   const u = await requireUser('admin'), p = (await rows<{ filename: string }>('SELECT filename FROM photos WHERE id=?', [id]))[0]; if (!p) return { ok: 'Already deleted.' };
-  const used: { n: string }[] = []; for (const [t, c] of [['tour_packages', 'package_name'], ['destinations', 'name'], ['guides', 'title'], ['reviews', 'name'], ['vehicles', 'vehicle_name']]) used.push(...(await rows<{ n: string }>(`SELECT \`${c}\` n FROM \`${t}\` WHERE photo=?`, [p.filename])));
+  const used: { n: string }[] = []; for (const [t, c] of [['tour_packages', 'package_name'], ['tour_types', 'name'], ['reviews', 'name'], ['vehicles', 'vehicle_name']]) used.push(...(await rows<{ n: string }>(`SELECT \`${c}\` n FROM \`${t}\` WHERE photo=?`, [p.filename])));
   if (used.length) return { error: `Used by ${used.map(x => x.n).join(', ')}. Choose another photo there first.` };
   await run('DELETE FROM photos WHERE id=?', [id]); await unlink(path.join(uploadDir(), path.basename(p.filename))).catch(() => {}); await log(u, 'photo', `deleted ${p.filename}`); fresh(); return { ok: 'Deleted.' };
 }
 
 // Settings
-const SETTINGS: Record<string, 'text' | 'phone' | 'url' | 'email' | 'id' | 'pct' | 'long' | 'faq'> = { agency_phone: 'phone', agency_whatsapp: 'phone', agency_email: 'email', agency_location: 'text', founders: 'text', founder_message: 'long', road_note: 'long', social_facebook: 'url', social_instagram: 'url', social_youtube: 'url', google_profile: 'url', advance_percent: 'pct', ga4_id: 'id', ads_id: 'id', ads_conversion: 'id', google_verification: 'id', home_faqs: 'faq' };
+const SETTINGS: Record<string, 'text' | 'phone' | 'url' | 'email' | 'id' | 'pct' | 'long'> = { agency_phone: 'phone', agency_phone2: 'phone', agency_whatsapp: 'phone', agency_email: 'email', agency_location: 'text', founders: 'text', social_facebook: 'url', social_instagram: 'url', social_youtube: 'url', google_profile: 'url', advance_percent: 'pct', ga4_id: 'id', ads_id: 'id', ads_conversion: 'id', google_verification: 'id' };
 export async function saveSettings(_: State, f: FormData): Promise<State> {
-  const only = f.get('_only') === 'road_note', u = await requireUser(only ? 'staff' : 'admin'), out: [string, string][] = [];
+  const u = await requireUser('admin'), out: [string, string][] = [];
   for (const [k, t] of Object.entries(SETTINGS)) {
-    if (!f.has(k) || (only && k !== 'road_note')) continue; let v = val(f, k, t === 'faq' ? 20000 : t === 'long' ? 3000 : 300);
+    if (!f.has(k)) continue; let v = val(f, k, t === 'long' ? 3000 : 300);
     if (v && t === 'url' && !/^https:\/\/\S+$/.test(v)) return { error: 'Links should start with https://' };
     if (v && t === 'email' && !/^[^\s@]+@[^\s@]+\.\w{2,}$/.test(v)) return { error: 'Please check the email.' };
     if (v && t === 'phone' && v.replace(/\D/g, '').length < 10) return { error: 'Please enter the full phone number.' };
@@ -123,8 +122,7 @@ export async function saveSettings(_: State, f: FormData): Promise<State> {
     if (k === 'google_verification') v = v.match(/content="([^"]+)"/)?.[1] ?? v;
     if (v && t === 'id' && !/^[\w/=-]+$/.test(v)) return { error: 'Please check the Google codes.' };
     if (t === 'pct' && !(Number(v) >= 5 && Number(v) <= 100)) return { error: 'The advance should be between 5 and 100 percent.' };
-    if (t === 'faq') { try { v = JSON.stringify((JSON.parse(v) as string[][]).map(r => [String(r[0] || '').trim(), String(r[1] || '').trim()]).filter(r => r[0] && r[1])); } catch { return { error: 'Please check the questions.' }; } }
-    out.push([k, v]); if (k === 'road_note') out.push(['road_note_date', v ? today() : '']);
+    out.push([k, v]);
   }
   for (const [k, v] of out) await run('INSERT INTO settings (setting_key, setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)', [k, v]);
   await log(u, 'settings', out.map(x => x[0]).join(', ')); fresh(); return { ok: 'Saved. The website is up to date.' };

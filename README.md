@@ -17,6 +17,22 @@ npm run dev
 
 Website: http://localhost:3100. Admin: http://localhost:3100/admin.
 
+## Design
+
+Tailwind CSS with Shadcn UI parts (`src/components/ui`). The colours are set once at the top of `src/app/globals.css`: white, green for actions, blue for information. There is no animation, by choice. The text pages and the admin share the plain styles lower in that file.
+
+## What happens to a request
+
+The form saves the enquiry first, gives it a number such as HS-2026-000125, and then opens WhatsApp with the details filled in. The enquiry is in the admin even if the guest never presses Send. No payment is taken on the website.
+
+To fill the Certificates page, upload the papers in the admin under Photos and choose "Certificates page".
+
+## Packages and day plans
+
+Special packages, such as the Student Campus Tour, are in the admin under Special packages. They have no fixed price: Book Today opens the request form with that package chosen.
+
+`npm run packages` adds the 13 packages and the 5 special packages once and hides the starter ones; run it on the live server after `db:setup`. A package without a price shows no price. The "6 Days | 5 Nights" label shows once the days are set. Fill them in the admin under Trips. The Trip Highlights box opens a PDF made from the day plan written there.
+
 ## Where things are
 
 | Folder | What it holds |

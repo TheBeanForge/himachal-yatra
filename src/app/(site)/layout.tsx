@@ -1,23 +1,21 @@
+import { PhoneIcon } from 'lucide-react';
 import Link from 'next/link';
 import Script from 'next/script';
-import { MailForm } from '@/components/forms';
-import { Header } from '@/components/site';
-import { getCabRoutes, getPlaces, getSettings, isPlaceholderPhone } from '@/lib/content';
+import { ContactBar, Header } from '@/components/header';
+import { getContact } from '@/lib/contact';
+import { getSettings } from '@/lib/content';
+import { SITE } from '@/lib/seo';
 export const dynamic = 'force-dynamic';
 export async function generateMetadata() { const v = (await getSettings()).google_verification; return v ? { verification: { google: v } } : {}; }
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [s, places, routes] = await Promise.all([getSettings(), getPlaces(), getCabRoutes()]);
-  const phone = isPlaceholderPhone(s.agency_phone || '') ? '' : s.agency_phone, wa = (s.agency_whatsapp || '').replace(/\D/g, ''), chat = wa && !isPlaceholderPhone(wa) ? `https://wa.me/${wa}?text=${encodeURIComponent('Hi, I would like to plan a Himachal trip.')}` : '';
+  const [s, contact] = await Promise.all([getSettings(), getContact()]);
   const clean = (v?: string) => (/^[A-Z0-9-]+$/i.test(v || '') ? v! : ''), ids = process.env.TRACKING === 'on' ? [clean(s.ga4_id), clean(s.ads_id)].filter(Boolean) : [];
-  const social = ([['Facebook', s.social_facebook], ['Instagram', s.social_instagram], ['YouTube', s.social_youtube]] as const).filter(x => /^https:\/\//.test(x[1] || ''));
-  return <><a className="skip" href="#main">Skip to content</a><Header /><main id="main">{children}</main>
-    <footer className="foot"><div className="grid cols" style={{ ['--min' as string]: '190px', gap: 32 }}>
-      <div><b style={{ fontSize: 24 }}>Himachal Safar</b><p style={{ margin: '8px 0 14px' }}>Private mountain trips from {s.agency_location || 'Bilaspur, Himachal Pradesh'}, since 2016.</p>{phone && <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}><b style={{ fontSize: 21 }}>{phone}</b></a>}{chat && <a href={chat} rel="noopener">WhatsApp us, 9am to 9pm</a>}{s.agency_email && <a href={`mailto:${s.agency_email}`}>{s.agency_email}</a>}</div>
-      <nav aria-label="Places"><h2>Places</h2>{places.map(p => <Link key={p.key} href={`/destinations/${p.key}`}>{p.name}</Link>)}<Link href="/trips">All tour packages</Link></nav>
-      <nav aria-label="Cab routes"><h2>Cab routes</h2>{routes.slice(0, 6).map(r => <Link key={r.slug} href={`/cabs/${r.slug}`}>{r.name} taxi</Link>)}</nav>
-      <nav aria-label="Help"><h2>Help</h2>{[['/find-my-trip', 'Find my trip'], ['/roads', 'Which roads are open'], ['/guides', 'Travel guides'], ['/contact', 'Contact and questions'], ['/cancellation', 'Cancellation and refunds'], ['/terms', 'Terms'], ['/privacy', 'Privacy']].map(([h, t]) => <Link key={h} href={h}>{t}</Link>)}</nav>
-      <div><MailForm />{social.length > 0 && <div className="wrap" style={{ marginTop: 14 }}>{social.map(([n, h]) => <a key={n} href={h} rel="noopener">{n}</a>)}</div>}</div></div>
-      <p className="low"><span>© {new Date().getFullYear()} Himachal Safar</span></p></footer>
-    <div className="dock">{phone && <a className="btn soft" href={`tel:${phone.replace(/[^\d+]/g, '')}`}>Call</a>}{chat && <a className="btn soft" href={chat} rel="noopener">WhatsApp</a>}<Link className="btn" href="/book">Plan my trip</Link></div>
+  return <><a className="skip" href="#main">Skip to content</a><Header contact={contact} /><main id="main" className="pb-9 has-[>[data-band]:last-child]:pb-0 lg:pb-16">{children}</main>
+    <footer className="bg-foreground text-white"><div className="mx-auto max-w-7xl px-4 pt-6 pb-5 md:pt-9">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-10"><div><b className="text-lg">Himachal Safar</b><p className="text-sm text-white/75">{contact.place}</p></div>
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-4 text-md font-medium md:flex md:gap-7">{[['/trips', 'Tour Packages'], ['/cabs', 'One Way & Round Trip'], ['/certificates', 'Certificates'], ['/contact', 'Contact Us']].map(([h, t]) => <Link key={h} href={h} className="flex min-h-10 items-center no-underline hover:text-white hover:underline md:min-h-7">{t}</Link>)}</nav>
+        <div className="flex flex-wrap gap-x-5 text-md font-medium lg:flex-col">{contact.phones.map(p => <a key={p.href} href={p.href} className="flex min-h-10 items-center gap-1.5 whitespace-nowrap no-underline hover:text-white hover:underline md:min-h-7"><PhoneIcon className="size-4 shrink-0" />{p.text}</a>)}</div></div>
+      <div className="mt-3 flex flex-wrap items-center gap-x-6 border-t border-white/20 pt-2 text-xs text-white/75 md:mt-6 md:pt-3 md:text-sm"><nav aria-label="Policies" className="flex flex-wrap gap-x-4">{[['/cancellation', 'Cancellation'], ['/terms', 'Terms'], ['/privacy', 'Privacy']].map(([h, t]) => <Link key={h} href={h} className="flex min-h-9 items-center no-underline hover:text-white hover:underline">{t}</Link>)}</nav><span className="md:order-first">© {new Date().getFullYear()} Himachal Safar</span></div></div></footer>
+    <ContactBar contact={contact} site={SITE} />
     {ids.length > 0 && <><Script src={`https://www.googletagmanager.com/gtag/js?id=${ids[0]}`} strategy="afterInteractive" /><Script id="gtag" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());${ids.map(i => `gtag('config','${i}');`).join('')}`}</Script></>}</>;
 }
