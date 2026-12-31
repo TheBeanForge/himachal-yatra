@@ -1,5 +1,9 @@
 import type { Metadata } from 'next';
 import './admin.css';
+
 export const metadata: Metadata = { title: 'Himachal Safar admin', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
-export default function L({ children }: { children: React.ReactNode }) { return children; }
+
+export default function L({ children }: { children: React.ReactNode }) {
+  return children;
+}

@@ -1,23 +1,134 @@
+import { PhoneIcon } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import Script from 'next/script';
-import { MailForm } from '@/components/forms';
-import { Header } from '@/components/site';
-import { getCabRoutes, getPlaces, getSettings, isPlaceholderPhone } from '@/lib/content';
+import { ContactBar, Header } from '@/components/header';
+import { getContact } from '@/lib/contact';
+import { QuickBook } from '@/components/quick-book';
+import { getSettings, getSpecials, getTracking, getTrips } from '@/lib/content';
+import { SITE } from '@/lib/seo';
+
 export const dynamic = 'force-dynamic';
-export async function generateMetadata() { const v = (await getSettings()).google_verification; return v ? { verification: { google: v } } : {}; }
+
+export async function generateMetadata() {
+  const v = (await getSettings()).google_verification;
+  return v ? { verification: { google: v } } : {};
+}
+
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [s, places, routes] = await Promise.all([getSettings(), getPlaces(), getCabRoutes()]);
-  const phone = isPlaceholderPhone(s.agency_phone || '') ? '' : s.agency_phone, wa = (s.agency_whatsapp || '').replace(/\D/g, ''), chat = wa && !isPlaceholderPhone(wa) ? `https://wa.me/${wa}?text=${encodeURIComponent('Hi, I would like to plan a Himachal trip.')}` : '';
-  const clean = (v?: string) => (/^[A-Z0-9-]+$/i.test(v || '') ? v! : ''), ids = process.env.TRACKING === 'on' ? [clean(s.ga4_id), clean(s.ads_id)].filter(Boolean) : [];
-  const social = ([['Facebook', s.social_facebook], ['Instagram', s.social_instagram], ['YouTube', s.social_youtube]] as const).filter(x => /^https:\/\//.test(x[1] || ''));
-  return <><a className="skip" href="#main">Skip to content</a><Header /><main id="main">{children}</main>
-    <footer className="foot"><div className="grid cols" style={{ ['--min' as string]: '190px', gap: 32 }}>
-      <div><b style={{ fontSize: 24 }}>Himachal Safar</b><p style={{ margin: '8px 0 14px' }}>Private mountain trips from {s.agency_location || 'Bilaspur, Himachal Pradesh'}, since 2016.</p>{phone && <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}><b style={{ fontSize: 21 }}>{phone}</b></a>}{chat && <a href={chat} rel="noopener">WhatsApp us, 9am to 9pm</a>}{s.agency_email && <a href={`mailto:${s.agency_email}`}>{s.agency_email}</a>}</div>
-      <nav aria-label="Places"><h2>Places</h2>{places.map(p => <Link key={p.key} href={`/destinations/${p.key}`}>{p.name}</Link>)}<Link href="/trips">All tour packages</Link></nav>
-      <nav aria-label="Cab routes"><h2>Cab routes</h2>{routes.slice(0, 6).map(r => <Link key={r.slug} href={`/cabs/${r.slug}`}>{r.name} taxi</Link>)}</nav>
-      <nav aria-label="Help"><h2>Help</h2>{[['/find-my-trip', 'Find my trip'], ['/roads', 'Which roads are open'], ['/guides', 'Travel guides'], ['/contact', 'Contact and questions'], ['/cancellation', 'Cancellation and refunds'], ['/terms', 'Terms'], ['/privacy', 'Privacy']].map(([h, t]) => <Link key={h} href={h}>{t}</Link>)}</nav>
-      <div><MailForm />{social.length > 0 && <div className="wrap" style={{ marginTop: 14 }}>{social.map(([n, h]) => <a key={n} href={h} rel="noopener">{n}</a>)}</div>}</div></div>
-      <p className="low"><span>© {new Date().getFullYear()} Himachal Safar</span></p></footer>
-    <div className="dock">{phone && <a className="btn soft" href={`tel:${phone.replace(/[^\d+]/g, '')}`}>Call</a>}{chat && <a className="btn soft" href={chat} rel="noopener">WhatsApp</a>}<Link className="btn" href="/book">Plan my trip</Link></div>
-    {ids.length > 0 && <><Script src={`https://www.googletagmanager.com/gtag/js?id=${ids[0]}`} strategy="afterInteractive" /><Script id="gtag" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());${ids.map(i => `gtag('config','${i}');`).join('')}`}</Script></>}</>;
+  const [tracking, contact, trips, specials] = await Promise.all([
+    getTracking(),
+    getContact(),
+    getTrips(),
+    getSpecials(),
+  ]);
+  const tours = [
+    ...trips.map(t => ({
+      value: t.slug,
+      name: t.name,
+      days: t.days,
+      sedan: t.sedan,
+      was: t.was,
+      pickup: t.pickup,
+      people: 4,
+      months: t.months,
+      special: false,
+    })),
+    ...specials.map(t => ({
+      value: `special:${t.slug}`,
+      name: t.name,
+      days: 0,
+      sedan: 0,
+      was: 0,
+      pickup: '',
+      people: t.people,
+      months: [],
+      special: true,
+    })),
+  ];
+  return (
+    <>
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <Header contact={contact} />
+      <main id="main" className="pb-9 has-[>[data-band]:last-child]:pb-0 lg:pb-16">
+        {children}
+      </main>
+      {/* The same grid is used in both rows, so everything lines up. */}
+      <footer className="bg-navy text-white">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="grid grid-cols-1 gap-2.5 pt-4 pb-3 lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-8 lg:py-6">
+            <div className="flex items-center gap-3">
+              <Image src="/assets/logo/logo-192.png" alt="" width={48} height={48} className="size-11 lg:size-12" />
+              <div>
+                <b className="text-lg leading-snug font-semibold tracking-[0.08em] uppercase">Himachal Safar</b>
+                <p className="text-sm text-white/75">{contact.place}</p>
+              </div>
+            </div>
+            <nav
+              aria-label="Footer"
+              className="grid grid-cols-[auto_auto] justify-between gap-x-3 text-md font-medium max-[359px]:text-sm min-[360px]:grid-cols-2 min-[360px]:justify-normal sm:grid-cols-[repeat(4,auto)] sm:justify-between lg:flex lg:gap-8"
+            >
+              {[
+                ['/trips', 'Tour Packages'],
+                ['/cabs', 'One Way & Round Trip'],
+                ['/certificates', 'Certificates'],
+                ['/contact', 'Contact Us'],
+              ].map(([h, t]) => (
+                <Link
+                  key={h}
+                  href={h}
+                  className="flex min-h-9 items-center whitespace-nowrap no-underline hover:text-white hover:underline"
+                >
+                  {t}
+                </Link>
+              ))}
+            </nav>
+            <div className="grid grid-cols-[auto_auto] justify-between gap-x-3 text-md font-medium max-[359px]:text-sm min-[360px]:grid-cols-2 min-[360px]:justify-normal sm:grid-cols-[repeat(4,auto)] sm:justify-between lg:flex lg:flex-col lg:items-end">
+              {contact.phones.map(p => (
+                <a
+                  key={p.href}
+                  href={p.href}
+                  className="flex min-h-9 items-center gap-1.5 whitespace-nowrap no-underline hover:text-white hover:underline lg:min-h-7"
+                >
+                  <PhoneIcon className="size-4 shrink-0" />
+                  {p.text}
+                </a>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 border-t border-white/20 py-1 text-xs text-white/75 md:text-sm lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-8 lg:py-3">
+            <span>© {new Date().getFullYear()} Himachal Safar</span>
+            <nav aria-label="Policies" className="flex gap-x-4 lg:gap-x-8">
+              {[
+                ['/cancellation', 'Cancellation'],
+                ['/terms', 'Terms'],
+                ['/privacy', 'Privacy'],
+              ].map(([h, t]) => (
+                <Link
+                  key={h}
+                  href={h}
+                  className="flex min-h-9 items-center no-underline hover:text-white hover:underline"
+                >
+                  {t}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </div>
+      </footer>
+      <QuickBook tours={tours} contact={contact} ads={tracking.ads} />
+      <ContactBar contact={contact} site={SITE} />
+      {tracking.ids.length > 0 && (
+        <>
+          <Script src={`https://www.googletagmanager.com/gtag/js?id=${tracking.ids[0]}`} strategy="afterInteractive" />
+          <Script
+            id="gtag"
+            strategy="afterInteractive"
+          >{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());${tracking.ids.map(i => `gtag('config','${i}');`).join('')}`}</Script>
+        </>
+      )}
+    </>
+  );
 }

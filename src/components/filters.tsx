@@ -1,15 +1,83 @@
 'use client';
+import { SearchIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useRef, useState, useTransition } from 'react';
-import { nice } from '@/lib/format';
-type V = { date: string; days: string; people: number; type: string; sort: string };
-/** Results change as soon as something is picked. Without JavaScript it is a normal form with a button. */
-export function TripFilters({ v, min, count, kinds }: { v: V; kinds: [string, string][]; min: string; count: number }) {
-  const router = useRouter(), form = useRef<HTMLFormElement>(null), [busy, start] = useTransition(), [open, setOpen] = useState(false);
-  const go = () => { const f = new FormData(form.current!), q = new URLSearchParams(); for (const [k, x] of f) if (x && !(k === 'people' && x === '4')) q.set(k, String(x)); start(() => router.replace(`/trips${q.size ? `?${q}` : ''}`, { scroll: false })); };
-  return <form ref={form} className="filters" onChange={go} onSubmit={e => { e.preventDefault(); go(); setOpen(false); }}>
-    <fieldset className="chips slide-x"><legend className="sr">Kind of trip</legend>{[['', 'All trips'], ...kinds].map(([k, t]) => <label className="pickchip" key={k}><input type="radio" name="type" value={k} defaultChecked={v.type === k} /><span>{t}</span></label>)}</fieldset>
-    <button type="button" className="more" aria-expanded={open} onClick={() => setOpen(!open)}><span>{nice(v.date).replace(/ \d{4}$/, '')}, {v.people} {v.people === 1 ? 'traveller' : 'travellers'}</span><b>{open ? 'Close' : 'Change'}</b></button>
-    <div className={`fields${open ? ' open' : ''}`}><label className="f">Leaving<input type="date" name="date" defaultValue={v.date} min={min} /></label><label className="f">Travellers<select name="people" defaultValue={v.people}>{Array.from({ length: 17 }, (_, i) => <option key={i}>{i + 1}</option>)}</select></label><label className="f">Days<select name="days" defaultValue={v.days}><option value="">Any length</option><option value="3">3 days</option><option value="4-5">4 to 5 days</option><option value="6-9">6 to 9 days</option></select></label><label className="f">Sort by<select name="sort" defaultValue={v.sort}><option value="">Our order</option><option value="price">Lowest price</option><option value="days">Fewest days</option></select></label><noscript><button className="btn">Show trips</button></noscript></div>
-    <p className="found" role="status" data-busy={busy || undefined}><b>{count} {count === 1 ? 'trip' : 'trips'}</b></p></form>;
+import { useEffect, useRef, useTransition, type ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+
+/** The package tabs, passed as children, with one search by place beside them. Results follow the typing, and without JavaScript it is a normal form with a button. */
+export function PlaceSearch({
+  place,
+  places,
+  count,
+  keep,
+  children,
+}: {
+  place: string;
+  places: string[];
+  keep: [string, string][];
+  count: number;
+  children: ReactNode;
+}) {
+  const router = useRouter();
+  const form = useRef<HTMLFormElement>(null);
+  const wait = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [busy, start] = useTransition();
+  useEffect(() => () => clearTimeout(wait.current), []);
+  const go = () => {
+    clearTimeout(wait.current);
+    if (!form.current) return;
+    const q = new URLSearchParams();
+    for (const [k, x] of new FormData(form.current)) if (String(x).trim()) q.set(k, String(x).trim());
+    start(() => router.replace(`/trips${q.size ? `?${q}` : ''}`, { scroll: false }));
+  };
+  return (
+    <>
+      <div className="grid gap-4 lg:grid-cols-[1fr_22rem] lg:items-end lg:gap-8">
+        {children}
+        <form
+          ref={form}
+          action="/trips"
+          role="search"
+          onSubmit={e => {
+            e.preventDefault();
+            go();
+          }}
+          className="flex"
+        >
+          {keep.map(([k, x]) => (
+            <input key={k} type="hidden" name={k} value={x} />
+          ))}
+          <Input
+            type="search"
+            name="place"
+            list="places"
+            defaultValue={place}
+            maxLength={60}
+            autoComplete="off"
+            enterKeyHint="search"
+            aria-label="Search by destination"
+            placeholder="Search a destination"
+            className="rounded-r-none border-r-0"
+            onChange={() => {
+              clearTimeout(wait.current);
+              wait.current = setTimeout(go, 350);
+            }}
+          />
+          <datalist id="places">
+            {places.map(p => (
+              <option key={p} value={p} />
+            ))}
+          </datalist>
+          <Button size="icon" aria-label="Search" className="h-11 w-12 shrink-0 rounded-l-none md:h-12">
+            <SearchIcon />
+          </Button>
+        </form>
+      </div>
+      <p role="status" className={`mt-3 mb-2.5 text-md font-semibold md:mt-4 md:mb-3 ${busy ? 'opacity-50' : ''}`}>
+        {count} {count === 1 ? 'package' : 'packages'}
+        {place && ` for ${place}`}
+      </p>
+    </>
+  );
 }
