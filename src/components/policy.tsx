@@ -2,8 +2,21 @@ import { notFound } from 'next/navigation';
 import { getPages } from '@/lib/content';
 import { nice } from '@/lib/format';
 import { crumbs } from '@/lib/seo';
-import { Hero, JsonLd, Prose } from './parts';
+import { JsonLd, Prose } from './parts';
+
 export async function Policy({ path }: { path: string }) {
-  const p = (await getPages()).find(x => x.path === path); if (!p) notFound();
-  return <><JsonLd data={crumbs([[p.name, path]])} /><Hero title={p.name} text={`Last updated ${nice(p.updated)}`} crumbs={[[p.name]]} /><section className="sec"><Prose text={p.body} /></section></>;
+  const p = (await getPages()).find(x => x.path === path);
+  if (!p) notFound();
+  return (
+    <>
+      <JsonLd data={crumbs([[p.name, path]])} />
+      <section className="sec">
+        <div className="mb-4 md:mb-6">
+          <h1 className="text-2xl font-bold lg:text-4xl">{p.name}</h1>
+          <p className="text-sm text-muted-foreground">Last updated {nice(p.updated)}</p>
+        </div>
+        <Prose text={p.body} />
+      </section>
+    </>
+  );
 }
