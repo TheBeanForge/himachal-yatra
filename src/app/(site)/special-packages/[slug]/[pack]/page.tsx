@@ -57,7 +57,7 @@ export default async function PackPage({ params }: P) {
     ] as const
   ).filter(x => x[2]);
   const block = 'scroll-mt-30 md:scroll-mt-36 lg:scroll-mt-40';
-  const title = 'mb-3 text-2xl md:mb-4 lg:text-3xl';
+  const title = 'mb-3 md:mb-4';
   return (
     <>
       <JsonLd
@@ -69,14 +69,14 @@ export default async function PackPage({ params }: P) {
       <section className="page-sec !mt-2 md:!mt-5">
         <Link
           href={`/special-packages#${t.slug}`}
-          className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-sky no-underline"
+          className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-sky no-underline hover:underline"
         >
           <ArrowLeftIcon className="size-4" aria-hidden />
           Change package
         </Link>
       </section>
       <div className="mx-auto mt-1 grid max-w-7xl grid-cols-1 items-start gap-x-8 gap-y-4 md:mt-2 lg:grid-cols-[1fr_340px] lg:gap-y-6 lg:px-4">
-        <div className="@container mx-4 overflow-hidden rounded-2xl text-[#14202b] shadow-lg sm:rounded-3xl lg:mx-0">
+        <div className="@container mx-4 overflow-hidden rounded-2xl border border-border lg:mx-0">
           <PackHero t={t} badge={on.name} />
         </div>
         <aside className="px-4 lg:sticky lg:top-26 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:px-0">
@@ -84,7 +84,7 @@ export default async function PackPage({ params }: P) {
             <div>
               <PackBadge name={on.name} className="mb-2 gap-1.5 rounded-md px-2.5 py-1 text-sm md:text-base" />
               <p className="leading-tight">
-                <b className="text-3xl text-sky md:text-4xl">{rs(on.price)}</b>{' '}
+                <b className="text-3xl">{rs(on.price)}</b>{' '}
                 <span className="text-sm text-muted-foreground">per person</span>
               </p>
               <ul className="m-0 mt-1.5 grid list-none gap-1 p-0 text-sm md:text-base">
@@ -96,7 +96,7 @@ export default async function PackPage({ params }: P) {
                 ))}
               </ul>
             </div>
-            <Button asChild size="lg" className="flex-1 no-underline lg:flex-none">
+            <Button asChild size="lg" className="flex-1 no-underline max-[359px]:basis-full lg:flex-none">
               <a href={`/book?special=${t.slug}&pack=${on.key}`}>
                 Book Today
                 <ArrowRightIcon className="max-sm:hidden" />

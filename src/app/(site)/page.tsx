@@ -1,7 +1,7 @@
-import { ArrowRightIcon, CarFrontIcon, LuggageIcon, MapPinIcon, TrophyIcon, UsersRoundIcon } from 'lucide-react';
+import { ArrowRightIcon, CarFrontIcon, LuggageIcon } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { JsonLd, LineTitle, Stars, TripCard, TripGrid } from '@/components/parts';
+import { JsonLd, SectionHead, Stars, TripCard, TripGrid } from '@/components/parts';
 import { ScrollRow } from '@/components/scroll-row';
 import { SpecialCard } from '@/components/special-card';
 import { Button } from '@/components/ui/button';
@@ -14,10 +14,10 @@ export const generateMetadata = () => pageMeta('/');
 
 /** The numbers come from the admin settings. An empty one is hidden. */
 const STATS = [
-  [UsersRoundIcon, 'stat_guests', 'Guest journeys'],
-  [CarFrontIcon, 'stat_vehicles', 'Partner vehicles'],
-  [MapPinIcon, 'stat_places', 'Himachal tour destinations'],
-  [TrophyIcon, 'stat_experts', 'Travel experts'],
+  ['stat_guests', 'Guest journeys'],
+  ['stat_vehicles', 'Partner vehicles'],
+  ['stat_places', 'Himachal tour destinations'],
+  ['stat_experts', 'Travel experts'],
 ] as const;
 
 /** The two things people come for. */
@@ -39,7 +39,7 @@ export default async function Home() {
   const proof = REGISTERED.flatMap(({ test, short, logo }) =>
     papers.some(p => test.test(p.caption)) ? [{ short, logo }] : [],
   );
-  const stats = STATS.filter(([, k]) => s[k]?.trim());
+  const stats = STATS.filter(([k]) => s[k]?.trim());
   return (
     <>
       <JsonLd data={await agencyLd(shown)} />
@@ -56,7 +56,7 @@ export default async function Home() {
         }}
       />
       {/* The heading sits in the sky, above the people. A soft shade only behind the words keeps them easy to read. */}
-      <section className="relative isolate flex h-[max(200px,56.3vw)] flex-col overflow-hidden bg-primary text-white lg:h-[592px]">
+      <section className="relative isolate flex h-[max(200px,56.3vw)] flex-col overflow-hidden bg-primary lg:h-[560px]">
         <div className="absolute inset-0 -z-10">
           <Image
             src="/assets/photos/friends-taxi.webp"
@@ -70,17 +70,17 @@ export default async function Home() {
           />
           <div className="absolute inset-0 bg-[linear-gradient(#0b1f3f80,#0b1f3f4d_30%,#0b1f3f00_46%),linear-gradient(0deg,#0b1f3fb3,#0b1f3f66_14%,#0b1f3f00_26%)] sm:bg-[radial-gradient(58%_62%_at_0%_0%,#0b1f3fa6,#0b1f3f66_50%,#0b1f3f00),radial-gradient(58%_60%_at_0%_100%,#0b1f3fcc,#0b1f3f80_50%,#0b1f3f00)] lg:bg-[radial-gradient(58%_62%_at_0%_0%,#0b1f3fa6,#0b1f3f66_50%,#0b1f3f00),radial-gradient(36%_50%_at_0%_100%,#0b1f3fcc,#0b1f3f80_50%,#0b1f3f00)]" />
         </div>
-        <div className="mx-auto w-full max-w-7xl px-4 pt-2 sm:pt-5 lg:pt-6 [text-shadow:0_1px_3px_#0b1f3fcc,0_2px_12px_#0b1f3f99]">
-          <h1 className="text-[20px] leading-tight font-bold tracking-tight sm:text-3xl lg:text-[40px] xl:text-[44px] 2xl:text-5xl">
+        <div className="mx-auto w-full max-w-7xl px-4 pt-2.5 text-white sm:pt-5 lg:pt-8 [text-shadow:0_1px_3px_#0b1f3fcc,0_2px_12px_#0b1f3f99]">
+          <h1 className="text-[18px] leading-tight min-[360px]:text-[21px] !text-white sm:text-3xl lg:text-[44px]">
             Your trusted travel company <br />
             in <span className="text-glow">Himachal</span>
           </h1>
-          <p className="text-[11px] font-medium min-[360px]:text-xs sm:mt-1 sm:text-lg">
+          <p className="text-[11px] font-medium min-[360px]:text-sm sm:mt-1 sm:text-lg">
             Tour packages and private cabs with a local driver.
           </p>
         </div>
         {proof.length > 0 && (
-          <ul className="mx-auto mt-auto flex w-full max-w-7xl items-center gap-3 px-4 pb-1.5 [text-shadow:0_1px_3px_#0b1f3fcc,0_2px_12px_#0b1f3f99] sm:flex-col sm:items-start sm:pb-5">
+          <ul className="mx-auto mt-auto flex w-full max-w-7xl items-center gap-3 px-4 pb-1.5 text-white [text-shadow:0_1px_3px_#0b1f3fcc,0_2px_12px_#0b1f3f99] sm:flex-col sm:items-start sm:pb-5">
             {proof.map(p => (
               <li key={p.logo} className="min-w-0">
                 <Link
@@ -96,7 +96,7 @@ export default async function Home() {
                     quality={75}
                     className="h-[26px] w-[42px] shrink-0 rounded-sm sm:h-[45px] sm:w-18 sm:rounded-md md:h-[60px] md:w-24 md:rounded-lg"
                   />
-                  <span className="text-[11px] leading-tight font-semibold sm:text-xs sm:leading-snug md:text-lg">
+                  <span className="text-xs leading-tight font-semibold sm:text-xs sm:leading-snug md:text-lg">
                     {p.short} <br />
                     registered
                   </span>
@@ -114,7 +114,7 @@ export default async function Home() {
           <Link
             key={href}
             href={href}
-            className={`pop flex items-center gap-2 rounded-xl p-2 no-underline shadow-md min-[375px]:gap-2.5 md:gap-3.5 md:p-3 md:pr-4 ${color}`}
+            className={`pop flex items-center gap-2 rounded-xl p-2 no-underline min-[375px]:gap-2.5 md:gap-3.5 md:p-3 md:pr-4 ${color}`}
           >
             <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white min-[375px]:size-10 md:size-11">
               <Icon className="size-5.5 md:size-6.5" strokeWidth={2} aria-hidden />
@@ -137,9 +137,9 @@ export default async function Home() {
             <li key={p.key} className="shrink-0 snap-start">
               <Link
                 href={`/trips?place=${encodeURIComponent(p.name)}`}
-                className="group flex w-15 flex-col items-center gap-1.5 text-center text-[11px] leading-tight font-semibold whitespace-nowrap no-underline md:w-21 md:gap-2 md:text-xs"
+                className="group flex w-16 flex-col items-center gap-1.5 text-center text-xs leading-tight font-semibold whitespace-nowrap no-underline md:w-21 md:gap-2 md:text-xs"
               >
-                <span className="pop relative block size-14 overflow-hidden rounded-full border-2 border-white bg-muted ring-2 ring-primary group-hover:ring-sky md:size-20">
+                <span className="pop relative block size-14 overflow-hidden rounded-full bg-muted ring-1 ring-border group-hover:ring-2 group-hover:ring-primary md:size-20">
                   <Image
                     src={photo(p.photo)}
                     alt=""
@@ -156,9 +156,10 @@ export default async function Home() {
         </ul>
       </nav>
       <section className="page-sec !mt-7 md:!mt-10">
-        <LineTitle>
-          Explore <span className="text-orange">Our Packages</span>
-        </LineTitle>
+        <SectionHead
+          title="Explore our packages"
+          text="The price is for the whole trip in a private sedan, for up to 4 travellers."
+        />
         <TripGrid>
           {trips.slice(0, 8).map(t => (
             <TripCard key={t.id} t={t} />
@@ -172,9 +173,7 @@ export default async function Home() {
       </section>
       {specials.length > 0 && (
         <section className="page-sec">
-          <LineTitle>
-            Our <span className="text-orange">Special Packages</span>
-          </LineTitle>
+          <SectionHead title="Our special packages" text="Choose Budget, Standard or Premium. Prices are per person." />
           <ScrollRow label="Special packages">
             {specials.map(t => (
               <SpecialCard key={t.id} t={t} />
@@ -185,15 +184,12 @@ export default async function Home() {
       {stats.length > 0 && (
         <section data-band aria-labelledby="numbers" className="mt-7 bg-secondary lg:mt-16">
           <div className="mx-auto max-w-7xl px-4 py-6 lg:py-14">
-            <h2 id="numbers" className="text-center text-2xl text-balance lg:text-4xl">
-              Your trusted travel partner in <span className="text-orange">Himachal</span>
-            </h2>
-            <dl className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5 lg:mt-9">
-              {stats.map(([Icon, k, label]) => (
-                <div key={k} className="pop flex flex-col items-center card px-2 py-3.5 text-center md:py-7">
-                  <Icon className="size-6 text-primary md:size-9" strokeWidth={1.7} aria-hidden />
-                  <dt className="order-last text-sm leading-snug font-medium text-balance md:text-base">{label}</dt>
-                  <dd className="m-0 mt-1 text-[26px] leading-tight font-bold text-sky md:mt-2 md:text-5xl">{s[k]}</dd>
+            <h2 id="numbers">Himachal Safar in numbers</h2>
+            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4 md:gap-x-5 lg:mt-7">
+              {stats.map(([k, label]) => (
+                <div key={k} className="flex flex-col border-l-2 border-primary pl-3.5 md:pl-5">
+                  <dt className="order-last text-sm leading-snug text-muted-foreground md:text-base">{label}</dt>
+                  <dd className="m-0 text-[26px] leading-tight font-bold text-navy md:text-[40px]">{s[k]}</dd>
                 </div>
               ))}
             </dl>
@@ -202,7 +198,7 @@ export default async function Home() {
       )}
       {shown.length > 0 && (
         <section className="page-sec">
-          <h2 className="mb-3 text-2xl md:mb-5 lg:mb-7 lg:text-4xl">What our guests say</h2>
+          <SectionHead title="What our guests say" />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {shown.map(r => (
               <figure className="review" key={r.id}>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { forPack, packs, startPack, points } from '../src/lib/packs.ts';
+import { forPack, packs, startPack, points, highRoad } from '../src/lib/packs.ts';
 
 const list = packs([
   ['Budget Package', 'Comfortable Travel', '4,999'],
@@ -37,4 +37,10 @@ test('a line for one package shows only there', () => {
 test('the sights of a place become points', () => {
   assert.deepEqual(points('The Ridge • Mall Road •'), ['The Ridge', 'Mall Road']);
   assert.deepEqual(points('Kufri\n\nChail'), ['Kufri', 'Chail']);
+});
+
+test('a road note is shown only for high routes', () => {
+  assert.equal(highRoad({ name: 'Spiti Circuit', places: [] }), true);
+  assert.equal(highRoad({ name: 'Jibhi', places: ['Jalori Pass'] }), true);
+  assert.equal(highRoad({ name: 'Delhi Agra Amritsar', places: ['Taj Mahal'] }), false);
 });

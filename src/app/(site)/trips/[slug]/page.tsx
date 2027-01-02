@@ -1,13 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { gone } from '@/lib/gone';
-import { Faqs, Hero, JsonLd, TripCard, TripGrid } from '@/components/parts';
+import { CarChoice } from '@/components/car-choice';
+import { MarkList } from '@/components/pack-details';
+import { Faqs, Hero, JsonLd, SectionHead, TripCard, TripGrid } from '@/components/parts';
 import { TripQuote } from '@/components/request-form';
 import { getCities, getGallery, getRules, getTrips } from '@/lib/content';
 import { count, lines, monthRange, photo, rs, today, travelDate } from '@/lib/format';
-import { FileTextIcon } from 'lucide-react';
+import { ArrowLeftIcon, FileTextIcon, MapPinIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
+import { highRoad } from '@/lib/packs';
 import { abs, crumbs, faqLd, meta, SITE } from '@/lib/seo';
 
 type P = { params: Promise<{ slug: string }> };
@@ -38,6 +41,8 @@ export default async function TripPage({
   if (!t) return gone(`/trips/${(await params).slug}`);
   const [rules, all, cities, gallery] = await Promise.all([getRules(), getTrips(), getCities(), getGallery(t.dest)]);
   const now = today();
+  // Without set months, a high route is not promised for the whole year.
+  const snow = !t.months.length && highRoad(t);
   const q = await searchParams;
   const heights = t.itinerary.map(d => Number(d[2]) || 0);
   const top = Math.max(...heights, 1);
@@ -94,6 +99,15 @@ export default async function TripPage({
           }),
         }}
       />
+      <section className="page-sec !mt-2 md:!mt-4">
+        <Link
+          href="/trips"
+          className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-sky no-underline hover:underline"
+        >
+          <ArrowLeftIcon className="size-4" aria-hidden />
+          All packages
+        </Link>
+      </section>
       <Hero
         img={photo(t.photo)}
         alt={`${t.name}, Himachal`}
@@ -105,9 +119,9 @@ export default async function TripPage({
           </>
         }
       />
-      <section className="page-sec grid grid-cols-1 items-start gap-7 !mt-4 lg:!mt-16 lg:gap-10 lg:grid-cols-[1fr_380px]">
-        <div className="flex flex-col gap-7 lg:gap-12">
-          <dl className="facts">
+      <section className="page-sec grid grid-cols-1 items-start gap-7 !mt-4 md:!mt-6 lg:gap-8 lg:grid-cols-[1fr_360px]">
+        <div className="flex flex-col gap-8 lg:gap-12">
+          <dl className="facts card p-4 md:p-5">
             {t.days > 0 && (
               <div>
                 <dt>Length</dt>
@@ -128,7 +142,7 @@ export default async function TripPage({
             </div>
             <div>
               <dt>Runs</dt>
-              <dd>{monthRange(t.months)}</dd>
+              <dd>{snow ? 'Depends on snow' : monthRange(t.months)}</dd>
             </div>
             {top > 1 && (
               <div>
@@ -159,31 +173,55 @@ export default async function TripPage({
               ))}
             </div>
           )}
-          <div className="cols-auto wide" style={{ ['--min' as string]: '210px' }}>
-            {[
-              ['Included', lines(t.included)] as const,
-              ['Not included', lines(t.notIncluded)] as const,
-              ['Pack this', lines(t.packing)] as const,
-            ].map(
-              ([title, list]) =>
-                list.length > 0 && (
-                  <div key={title}>
-                    <h2 style={{ fontSize: 'calc(24px * var(--fit))', marginBottom: 6 }}>{title}</h2>
-                    <ul className="ticks">
-                      {list.map(x => (
-                        <li key={x}>{x}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ),
-            )}
-          </div>
+          {t.itinerary.length === 0 && t.places.length > 0 && (
+            <div>
+              <h2 className="mb-3 md:mb-4">Places on this trip</h2>
+              <div className="card p-4 md:p-5">
+                <ul className="grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
+                  {t.places.map(p => (
+                    <li key={p} className="flex items-start gap-2 font-medium">
+                      <MapPinIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-4 border-t border-border pt-3.5 text-md text-muted-foreground">
+                  Want the plan for each day?{' '}
+                  <Link href="/contact" className="font-semibold text-sky">
+                    Ask us
+                  </Link>{' '}
+                  before you book.
+                </p>
+              </div>
+            </div>
+          )}
+          <CarChoice t={t} cabs={rules.cabs} />
           <div>
-            <h2 style={{ marginBottom: 12 }}>When to go and where we pick you up</h2>
-            <p className="lead">
+            <h2 className="mb-3 md:mb-4">What is included</h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-5">
+              {[
+                ['yes', 'Included', lines(t.included)] as const,
+                ['no', 'Not included', lines(t.notIncluded)] as const,
+              ].map(
+                ([kind, title, list]) =>
+                  list.length > 0 && <MarkList key={kind} kind={kind} title={title} list={list} />,
+              )}
+            </div>
+          </div>
+          {t.packing.trim() && (
+            <div>
+              <h2 className="mb-3 md:mb-4">Things to carry</h2>
+              <MarkList kind="yes" list={lines(t.packing)} wide />
+            </div>
+          )}
+          <div>
+            <h2 className="mb-2 md:mb-3">When to go and where we pick you up</h2>
+            <p className="max-w-[64ch]">
               {t.months.length
                 ? `The road is usually open from ${monthRange(t.months)}.`
-                : 'This trip runs all year, with the route adjusted for snow and rain.'}{' '}
+                : snow
+                  ? 'Snow can close parts of this route, mostly in winter. Tell us your date before you plan, so we can check the road.'
+                  : 'This trip runs all year, with the route adjusted for snow and rain.'}{' '}
               {t.pickup
                 ? `The price is for pickup from ${t.pickup.replace(' to ', ' and drop at ')}. Ask us if you want to start somewhere else.`
                 : `We pick you up from ${cities
@@ -194,7 +232,7 @@ export default async function TripPage({
           </div>
           {gallery.length > 0 && (
             <div>
-              <h2 style={{ marginBottom: 14 }}>Photos</h2>
+              <h2 className="mb-3 md:mb-4">Photos</h2>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {gallery.map(g => (
                   <div key={g.id} className="relative aspect-4/3 overflow-hidden rounded-2xl bg-muted">
@@ -240,7 +278,7 @@ export default async function TripPage({
         </aside>
       </section>
       <section className="page-sec">
-        <h2 className="mb-4 text-2xl lg:text-4xl">You may also like</h2>
+        <SectionHead title="You may also like" />
         <TripGrid>
           {more.map(x => (
             <TripCard key={x.id} t={x} />

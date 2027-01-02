@@ -552,7 +552,7 @@ export const STATUS: Record<string, string> = {
 
 export const SITE_PHOTOS = [
   'group-tour',
-  'tour-campus',
+  'tour-school',
   'tour-family',
   'tour-couple',
   'tour-senior',

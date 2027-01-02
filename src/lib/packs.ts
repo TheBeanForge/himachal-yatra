@@ -42,3 +42,7 @@ export const points = (text: string) =>
     .split(/[•\n]/)
     .map(x => x.trim())
     .filter(Boolean);
+
+/** Routes over high passes or far valleys, where the page shows a note about the road. */
+export const highRoad = (t: { name: string; places: string[] }) =>
+  /spiti|chandratal|baralacha|shinkula|rohtang|chitkul|sangla|jalori|\bpass\b/i.test([t.name, ...t.places].join(' '));

@@ -3,7 +3,10 @@
 /* The site is always light, whatever the phone is set to. */
 @custom-variant dark (&:is(.dark *));
 
-/* One theme for the whole site: white cards on a near-white page, green for actions, logo blue and navy for information, orange and cream for highlights. */
+/* The design system.
+   Colour: white cards on a near-white page. Green is for booking, blue for calling and links, navy for headings and the footer. Cream marks a note, yellow marks a special package, orange is only for small accents.
+   Corners: 6px for labels, 8px for small boxes, 10px for buttons and fields, 12px for cards and photos.
+   Headings: h1 and h2 have one size each on every page. Sizes, corners and shadows are changed here only. */
 :root {
   --ink: #23272e;
   --deep: #0b2f6b;
@@ -22,12 +25,10 @@
   --edge: #7f8c9b;
   --mute: #535c68;
   --pad: max(4vw, 16px);
-  --fit: 1;
 }
 /* Phones get a smaller, calmer type scale. Every page follows it, so sizes are changed here only. */
 @media (max-width: 700px) {
   :root {
-    --fit: 0.74;
     --text-xs: 0.75rem;
     --text-sm: 0.8125rem;
     --text-md: 0.875rem;
@@ -42,6 +43,12 @@
 @theme {
   --text-md: 0.9375rem;
   --text-md--line-height: 1.5;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 0.75rem;
+  --shadow-md: 0 2px 6px -2px #0b2f6b29;
+  --shadow-lg: 0 8px 20px -8px #0b2f6b40;
+  --shadow-2xl: 0 20px 48px -16px #0b2f6b59;
 }
 @theme inline {
   --font-sans: var(--font), system-ui, sans-serif;
@@ -69,29 +76,38 @@
   --color-input: var(--edge);
   --color-ring: var(--sky);
 }
-/* No motion anywhere, so pages answer at once. */
+/* Nothing moves on its own. Links and buttons fade their colour, and boxes you can open lift a little under a mouse. */
 *,
 *::before,
 *::after {
   animation: none !important;
   transition: none !important;
 }
-/* The one animation on the site: boxes lift a little under a mouse. Touch screens and reduced motion skip it. */
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button,
+  label {
+    transition:
+      color 0.15s,
+      background-color 0.15s,
+      border-color 0.15s !important;
+  }
+}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .pop.pop {
     transition:
       transform 0.2s ease-out,
-      box-shadow 0.2s ease-out !important;
+      box-shadow 0.2s ease-out,
+      color 0.15s,
+      background-color 0.15s !important;
   }
   .pop:hover {
-    transform: translateY(-5px) scale(1.025);
-    box-shadow: 0 14px 28px -8px #0b2f6b4d;
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 0 12px 24px -10px #0b2f6b40;
   }
   a:hover > .pop.pop {
-    transform: translateY(-5px) scale(1.06);
-    box-shadow:
-      0 0 0 2px var(--sky),
-      0 12px 18px -6px #0b2f6b59;
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 8px 14px -6px #0b2f6b59;
   }
 }
 
@@ -130,9 +146,9 @@ body > #main {
   /* Every white box on the site. */
   .card {
     border: 1px solid var(--line);
-    border-radius: 1rem;
+    border-radius: 0.75rem;
     background: #fff;
-    box-shadow: 0 6px 20px -8px #0b2f6b29;
+    box-shadow: 0 1px 3px #0b2f6b14;
   }
   .page-sec {
     max-width: 80rem;
@@ -157,7 +173,6 @@ body > #main {
 
 /* Shared styles for the text pages and the admin. New pages use Tailwind classes. */
 @layer legacy {
-  ul.ticks,
   .prose ul {
     list-style: disc;
   }
@@ -192,19 +207,25 @@ body > #main {
   figure {
     margin: 0;
   }
-  h1 {
-    font-weight: 700;
-  }
+  h1,
   h2 {
-    font-size: clamp(27px, 3.2vw, 40px);
-    line-height: 1.1;
+    line-height: 1.2;
     letter-spacing: -0.02em;
     font-weight: 700;
     text-wrap: balance;
   }
+  h1 {
+    font-size: clamp(30px, 3vw, 40px);
+  }
+  h2 {
+    font-size: clamp(24px, 2.3vw, 30px);
+  }
+  #main :is(h1, h2) {
+    color: var(--deep);
+  }
   h3 {
-    font-size: 20px;
-    line-height: 1.25;
+    font-size: 18px;
+    line-height: 1.3;
     letter-spacing: -0.01em;
     font-weight: 700;
   }
@@ -265,13 +286,12 @@ body > #main {
     min-height: 48px;
     padding: 0 24px;
     border: 0;
-    border-radius: 12px;
+    border-radius: 10px;
     background: var(--brand);
     color: #fff;
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: none;
     text-align: center;
-    transition: background 0.2s;
   }
   .btn:hover {
     background: var(--brand-d);
@@ -288,12 +308,6 @@ body > #main {
   .btn.soft:hover {
     background: var(--soft);
   }
-  .sec {
-    padding: 60px var(--pad);
-  }
-  .sec.soft {
-    background: var(--soft);
-  }
   .cols-auto {
     display: grid;
     gap: 24px;
@@ -301,9 +315,6 @@ body > #main {
   }
   .cols-auto.wide {
     gap: 44px;
-  }
-  .top {
-    align-items: start;
   }
   .lead {
     font-size: 19px;
@@ -394,7 +405,7 @@ body > #main {
   .day {
     background: var(--soft);
     border: 1px solid var(--line);
-    border-radius: 16px;
+    border-radius: 12px;
     overflow: hidden;
   }
   .day + .day {
@@ -406,9 +417,9 @@ body > #main {
     display: flex;
     gap: 16px;
     align-items: center;
-    padding: 16px 20px;
-    font-size: 18px;
-    font-weight: 700;
+    padding: 14px 18px;
+    font-size: 17px;
+    font-weight: 600;
   }
   .day summary::-webkit-details-marker {
     display: none;
@@ -430,8 +441,8 @@ body > #main {
     content: '−';
   }
   .day p {
-    padding: 0 20px 18px;
-    font-size: 17px;
+    padding: 0 18px 16px;
+    font-size: 16px;
     max-width: 66ch;
   }
   .split {
@@ -445,11 +456,6 @@ body > #main {
   }
   .split > .side {
     flex: 1 1 330px;
-  }
-  ul.ticks {
-    padding-left: 20px;
-    display: grid;
-    gap: 6px;
   }
   .t {
     border-collapse: separate;
@@ -484,14 +490,15 @@ body > #main {
     font-weight: 700;
   }
   .prose {
-    font-size: 18px;
+    font-size: 17px;
+    line-height: 1.65;
     max-width: 70ch;
   }
   .prose > * + * {
     margin-top: 16px;
   }
   .prose h2 {
-    font-size: 28px;
+    font-size: 22px;
     margin-top: 36px;
   }
   .prose ul {
@@ -506,7 +513,7 @@ body > #main {
   .review {
     background: var(--soft);
     border: 1px solid var(--line);
-    border-radius: 16px;
+    border-radius: 12px;
     padding: 24px;
   }
   .review .stars {
@@ -524,25 +531,22 @@ body > #main {
 
   .facts {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 16px 28px;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 16px 24px;
   }
   .facts dt {
     color: var(--mute);
-    font-size: 15px;
+    font-size: 14px;
   }
   .facts dd {
-    font-size: 20px;
-    font-weight: 700;
-    line-height: 1.25;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.35;
   }
   [id] {
     scroll-margin-top: 84px;
   }
   @media (max-width: 700px) {
-    .sec {
-      padding: 40px var(--pad);
-    }
     .lead {
       font-size: 17.5px;
     }
@@ -583,16 +587,18 @@ body > #main {
     strong {
       font-weight: 600;
     }
-    h2 {
-      font-size: 17px;
+    h1 {
+      font-size: 22px;
       line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    h2 {
+      font-size: 19px;
+      line-height: 1.3;
       letter-spacing: -0.01em;
     }
     h3 {
       font-size: 15px;
-    }
-    .sec {
-      padding: 32px var(--pad);
     }
     .lead {
       font-size: 15px;
@@ -658,10 +664,6 @@ body > #main {
     }
     .day p {
       padding: 0 14px 13px;
-      font-size: 14px;
-    }
-    ul.ticks {
-      gap: 4px;
       font-size: 14px;
     }
     .t th,

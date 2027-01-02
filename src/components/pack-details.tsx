@@ -26,7 +26,7 @@ export const Timeline = ({ stops }: { stops: string[][] }) => (
           </span>
           <div className="flex-1 card p-3.5 md:p-5">
             {day && <p className="text-xs font-semibold text-primary uppercase">Day {day[1]}</p>}
-            <h3 className="flex items-start gap-1.5 text-lg leading-snug md:text-xl">
+            <h3 className="flex items-start gap-1.5 text-lg leading-snug">
               <MapPinIcon className="mt-0.5 size-4.5 shrink-0 text-primary md:size-5.5" aria-hidden />
               {day ? name.slice(day[0].length) : name}
             </h3>
@@ -67,7 +67,7 @@ export const StayCards = ({ list }: { list: string[][] }) => (
           <span className="row-span-2 grid size-10 place-items-center rounded-xl bg-primary/10 text-primary md:size-12">
             <Icon className="size-5 md:size-6" aria-hidden />
           </span>
-          <dt className="font-semibold sm:mt-3 md:text-lg">{name}</dt>
+          <dt className="font-semibold sm:mt-3">{name}</dt>
           <dd className="m-0 text-sm leading-relaxed text-muted-foreground md:text-base">{text}</dd>
         </div>
       );
@@ -76,8 +76,8 @@ export const StayCards = ({ list }: { list: string[][] }) => (
 );
 
 const MARKS = {
-  yes: [CheckIcon, 'bg-primary text-white', 'bg-[#eff7ec] border-[#cfe5c6]'],
-  no: [XIcon, 'bg-destructive text-white', 'bg-[#fdf2f0] border-[#f1d3cd]'],
+  yes: [CheckIcon, 'bg-primary text-white', 'bg-white border-border'],
+  no: [XIcon, 'bg-destructive text-white', 'bg-white border-border'],
   info: [InfoIcon, 'bg-orange-dark text-white', 'bg-secondary border-[#f2dfb4]'],
 } as const;
 
@@ -96,7 +96,7 @@ export function MarkList({
   const [Icon, mark, box] = MARKS[kind];
   return (
     <div className={`rounded-2xl border p-4 md:p-6 ${box}`}>
-      {title && <h3 className="mb-3 text-lg md:text-xl">{title}</h3>}
+      {title && <h3 className="mb-3 text-lg">{title}</h3>}
       <ul className={`m-0 grid list-none gap-2.5 p-0 ${wide ? 'sm:grid-cols-2 sm:gap-x-6' : ''}`}>
         {list.map(x => (
           <li key={x} className="flex items-start gap-2.5 leading-snug">

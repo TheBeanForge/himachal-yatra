@@ -19,14 +19,14 @@ export function Hero({ img, alt = '', title, text }: { img?: string; alt?: strin
   return (
     <section>
       <div
-        className={`mx-auto grid max-w-7xl grid-cols-1 items-center gap-4 px-4 py-4 md:py-6 lg:gap-10 lg:py-10 ${img ? 'lg:grid-cols-2' : ''}`}
+        className={`mx-auto grid max-w-7xl grid-cols-1 items-center gap-4 px-4 pt-4 pb-2 md:pt-6 lg:gap-10 lg:pt-8 ${img ? 'lg:grid-cols-2' : ''}`}
       >
         <div>
-          <h1 className="text-3xl leading-tight font-bold tracking-tight text-balance lg:text-5xl">{title}</h1>
-          {text && <div className="mt-1.5 max-w-[60ch] md:mt-3 text-lg">{text}</div>}
+          <h1>{title}</h1>
+          {text && <div className="mt-1.5 max-w-[56ch] text-lg text-muted-foreground md:mt-3">{text}</div>}
         </div>
         {img && (
-          <div className="relative h-40 overflow-hidden rounded-2xl sm:h-72 lg:h-80">
+          <div className="relative h-44 overflow-hidden rounded-2xl sm:h-72 lg:h-80">
             <Image
               src={img}
               alt={alt}
@@ -43,12 +43,11 @@ export function Hero({ img, alt = '', title, text }: { img?: string; alt?: strin
   );
 }
 
-/** A centred title with a line on each side, used above the packages. */
-export const LineTitle = ({ children }: { children: ReactNode }) => (
-  <div className="mb-3 flex items-center gap-3 lg:mb-8 lg:gap-6">
-    <span className="h-px flex-1 bg-foreground/35" />
-    <h2 className="text-center text-2xl lg:text-4xl">{children}</h2>
-    <span className="h-px flex-1 bg-foreground/35" />
+/** The title of a part of a page, with one short line that helps people choose. */
+export const SectionHead = ({ title, text }: { title: string; text?: string }) => (
+  <div className="mb-3 md:mb-5 lg:mb-6">
+    <h2>{title}</h2>
+    {text && <p className="mt-1 max-w-[64ch] text-md text-muted-foreground md:text-base">{text}</p>}
   </div>
 );
 
@@ -60,13 +59,15 @@ export const TripGrid = ({ children }: { children: ReactNode }) => (
 export function TripCard({ t, query = '' }: { t: Trip; query?: string }) {
   const page = `/trips/${t.slug}${query.replace('&', '?')}`;
   const plan = t.itinerary.length > 0;
-  const box = 'mx-2 rounded-xl bg-secondary px-2 py-1.5 no-underline sm:mx-3.5 sm:px-3 sm:py-2';
+  const box = 'group/plan mx-2.5 no-underline sm:mx-3.5';
   const inside = (
     <>
-      <span className="flex items-center gap-1 text-xs font-semibold whitespace-nowrap text-orange-dark sm:text-sm">
-        {plan && <FileTextIcon className="size-3.5 shrink-0 sm:size-4" />}Trip Highlights
+      <span
+        className={`flex items-center gap-1 text-xs font-semibold whitespace-nowrap sm:text-sm ${plan ? 'text-sky group-hover/plan:underline' : 'text-foreground'}`}
+      >
+        {plan && <FileTextIcon className="size-3.5 shrink-0 sm:size-4" aria-hidden />}Trip Highlights
       </span>
-      <span className="mt-0.5 block text-xs leading-normal font-medium text-primary sm:text-sm">
+      <span className="mt-0.5 block text-xs leading-normal text-muted-foreground sm:text-sm">
         {t.places.join('\u00a0• ')}
       </span>
     </>
@@ -85,12 +86,12 @@ export function TripCard({ t, query = '' }: { t: Trip; query?: string }) {
             className="object-cover"
           />
           {t.days > 0 && (
-            <span className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs leading-snug font-semibold whitespace-nowrap text-primary shadow-md sm:bottom-3 sm:gap-1.5 sm:px-3.5 sm:text-sm">
+            <span className="absolute bottom-2 left-2 rounded-md bg-white px-2 py-0.5 text-xs leading-snug font-semibold whitespace-nowrap text-navy sm:bottom-3 sm:left-3 sm:px-2.5 sm:py-1 sm:text-sm">
               {t.days} {t.days === 1 ? 'Day' : 'Days'} | {t.nights} {t.nights === 1 ? 'Night' : 'Nights'}
             </span>
           )}
         </div>
-        <h3 className="px-2.5 pt-2 pb-1.5 text-sm leading-tight sm:px-3.5 sm:pt-3 sm:pb-2 sm:text-lg">{t.name}</h3>
+        <h3 className="px-2.5 pt-2.5 pb-1.5 text-md leading-tight sm:px-3.5 sm:pt-3.5 sm:pb-2 sm:text-lg">{t.name}</h3>
       </Link>
       {plan ? (
         <a
@@ -107,7 +108,7 @@ export function TripCard({ t, query = '' }: { t: Trip; query?: string }) {
           {inside}
         </Link>
       )}
-      <div className="flex flex-col justify-end gap-2 p-2 sm:flex-row sm:items-center sm:justify-between sm:px-3.5 sm:py-3 lg:max-xl:flex-col lg:max-xl:items-stretch lg:max-xl:justify-end">
+      <div className="flex flex-col justify-end gap-2 p-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-3.5 sm:py-3 lg:max-xl:flex-col lg:max-xl:items-stretch lg:max-xl:justify-end">
         {t.sedan > 0 && (
           <p className="flex flex-wrap items-baseline gap-x-1.5 px-0.5 leading-tight sm:flex-col sm:px-0 lg:max-xl:flex-row">
             {t.was > t.sedan && (
@@ -123,7 +124,7 @@ export function TripCard({ t, query = '' }: { t: Trip; query?: string }) {
         )}
         <Button
           asChild
-          className="h-10 gap-1 rounded-full px-2 text-sm no-underline sm:ml-auto lg:max-xl:ml-0 sm:h-11 sm:px-4 md:h-11"
+          className="h-11 gap-1 px-2 text-sm no-underline sm:ml-auto lg:max-xl:ml-0 sm:h-11 sm:px-4 md:h-11"
         >
           <Link href={`/book?trip=${t.slug}${query}`} aria-label={`Book ${t.name} today`}>
             Book Today
@@ -159,7 +160,7 @@ export const PackageTabs = ({ on }: { on: 'trips' | 'special' }) => (
 export const Faqs = ({ list, title = 'Common questions' }: { list: Pair[]; title?: string }) =>
   list.length ? (
     <div>
-      <h2 style={{ marginBottom: 18 }}>{title}</h2>
+      <h2 className="mb-3 md:mb-4">{title}</h2>
       {list.map(([q, a]) => (
         <details className="day" key={q}>
           <summary>{q}</summary>

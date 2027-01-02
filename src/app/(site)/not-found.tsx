@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Hero } from '@/components/parts';
+import { Button } from '@/components/ui/button';
 
 export default function NotFound() {
   return (
@@ -10,16 +11,16 @@ export default function NotFound() {
         title="Page not found"
         text="This page has moved or does not exist. Try one of these."
       />
-      <section className="page-sec wrap !mt-2">
-        <Link className="btn" href="/trips">
-          See all trips
-        </Link>
-        <Link className="btn soft" href="/cabs">
-          Book a cab
-        </Link>
-        <Link className="btn soft" href="/contact">
-          Contact us
-        </Link>
+      <section className="page-sec flex flex-wrap gap-2.5 !mt-3 md:gap-3">
+        <Button asChild className="no-underline">
+          <Link href="/trips">See all packages</Link>
+        </Button>
+        <Button asChild variant="outline" className="no-underline">
+          <Link href="/cabs">Book a cab</Link>
+        </Button>
+        <Button asChild variant="outline" className="no-underline">
+          <Link href="/contact">Contact us</Link>
+        </Button>
       </section>
     </>
   );

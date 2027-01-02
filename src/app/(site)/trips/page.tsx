@@ -49,8 +49,8 @@ export default async function Trips({ searchParams }: { searchParams: Promise<Q>
           })),
         }}
       />
-      <h1 className="sr-only">Himachal tour packages</h1>
       <section className="page-sec !mt-4 md:!mt-8">
+        <h1 className="mb-1 md:mb-3">Himachal tour packages</h1>
         <PlaceSearch key={place} place={place} places={names} keep={keep} count={list.length}>
           <PackageTabs on="trips" />
         </PlaceSearch>

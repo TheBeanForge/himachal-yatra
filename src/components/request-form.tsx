@@ -750,7 +750,7 @@ export function CabForm({ places, cabs, min, ads, from = '', to = '' }: CabFormP
             <Input type="time" required className="pr-2" {...bind('time')} />
           </Box>
           {way === 'round' && (
-            <Box icon={CalendarDaysIcon} label="Return date" className={wide}>
+            <Box icon={CalendarDaysIcon} label="Return date" className={`min-[360px]:col-span-2 ${wide}`}>
               <Input
                 type="date"
                 required
@@ -760,7 +760,7 @@ export function CabForm({ places, cabs, min, ads, from = '', to = '' }: CabFormP
               />
             </Box>
           )}
-          <Box icon={CarFrontIcon} label="Car" className={`${way === 'round' ? '' : 'min-[360px]:col-span-2'} ${wide}`}>
+          <Box icon={CarFrontIcon} label="Car" className={`min-[360px]:col-span-2 ${wide}`}>
             <NativeSelect {...bind('cab')}>
               <option value="">Any car</option>
               {cabs.map(c => (

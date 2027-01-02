@@ -7,9 +7,9 @@ import { isPeople } from '@/lib/packs';
 import { PackPicker } from './pack-picker';
 
 export const BookLabel = () => (
-  <span className="pop mx-auto flex h-10 w-fit items-center justify-center gap-2 rounded-full bg-(--sun) pr-1.5 pl-4 text-sm font-bold text-(--night)">
+  <span className="pop mx-auto flex h-10 w-fit items-center justify-center gap-2 rounded-xl bg-(--sun) pr-1.5 pl-4 text-sm font-bold text-(--night)">
     Book Today
-    <span className="grid size-7 place-items-center rounded-full bg-(--night) text-white">
+    <span className="grid size-7 place-items-center rounded-lg bg-(--night) text-white">
       <ArrowRightIcon className="size-4" strokeWidth={3} aria-hidden />
     </span>
   </span>
@@ -27,7 +27,7 @@ export function SpecialCard({ t }: { t: Special }) {
           src={people ? photo(t.photo).replace('.webp', '-tall.webp') : photo(t.photo)}
           alt=""
           fill
-          sizes={people ? '(max-width:768px) 72vw, 320px' : '(max-width:768px) 110vw, 600px'}
+          sizes={people ? '(max-width:640px) 94vw, (max-width:768px) 48vw, 384px' : '(max-width:768px) 110vw, 600px'}
           quality={75}
           className={`-z-10 object-cover ${people ? 'object-top' : ''}`}
         />

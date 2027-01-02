@@ -92,7 +92,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
                 <a
                   key={p.href}
                   href={p.href}
-                  className="flex min-h-9 items-center gap-1.5 whitespace-nowrap no-underline hover:text-white hover:underline lg:min-h-7"
+                  className="flex min-h-9 items-center gap-1.5 whitespace-nowrap no-underline hover:text-white hover:underline lg:min-h-8"
                 >
                   <PhoneIcon className="size-4 shrink-0" />
                   {p.text}

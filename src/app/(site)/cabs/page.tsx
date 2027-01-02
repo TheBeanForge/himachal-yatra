@@ -27,7 +27,7 @@ export default async function Cabs({ searchParams }: { searchParams: Promise<Q> 
           areaServed: { '@type': 'State', name: 'Himachal Pradesh' },
         }}
       />
-      <section className="page-sec !mt-4 sm:!mt-8">
+      <section className="page-sec !mt-4 md:!mt-8">
         <div className="mx-auto card max-w-lg overflow-hidden">
           <BoxHead
             as="h1"

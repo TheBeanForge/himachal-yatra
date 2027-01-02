@@ -35,7 +35,7 @@ export function PackPicker({ name, slug, packs }: { name: string; slug: string; 
                 className="sr-only"
               />
               {p.tag && (
-                <span className="absolute -top-3.5 -right-0.5 rounded-sm bg-(--sun) px-1 py-0.5 text-[10px] leading-none font-bold text-(--night)">
+                <span className="absolute -top-3.5 -right-0.5 rounded-sm bg-(--sun) px-1 py-0.5 text-[11px] leading-none font-bold text-(--night)">
                   {p.tag}
                 </span>
               )}

@@ -19,8 +19,8 @@ export default async function Book({ searchParams }: { searchParams: Promise<Rec
   const special = trip ? undefined : specials.find(t => t.slug === q.special);
   return (
     <>
-      <h1 className="sr-only">Send your request</h1>
       <section className="page-sec !mt-4 md:!mt-8">
+        <h1 className="mb-3 md:mb-5">Send your request</h1>
         <RequestForm
           key={trip?.slug ?? special?.slug}
           specials={specials.map(t => ({ slug: t.slug, name: t.name, packs: t.packs }))}

@@ -52,8 +52,8 @@ export default async function Contact() {
     <>
       <JsonLd data={crumbs([['Contact Us', '/contact']])} />
       <JsonLd data={await agencyLd()} />
-      <h1 className="sr-only">Contact us</h1>
-      <section className="page-sec grid grid-cols-1 gap-5 !mt-4 sm:!mt-8 lg:grid-cols-2 lg:gap-6">
+      <section className="page-sec grid grid-cols-1 gap-4 !mt-4 md:!mt-8 md:gap-5 lg:grid-cols-2 lg:gap-6">
+        <h1 className="lg:col-span-2">Contact us</h1>
         <div className={card}>
           <BoxHead icon={HeadsetIcon} title="Talk to us" text="Open 24/7, every day" />
           <div className="flex flex-1 flex-col">

@@ -218,12 +218,11 @@ export function ContactBar({ contact, site }: { contact: Contact; site: string }
       {chat && (
         <Button
           asChild
-          size="lg"
-          className="fixed right-6 bottom-6 z-30 hidden border border-white/30 shadow-lg no-underline lg:inline-flex"
+          size="icon"
+          className="fixed right-5 bottom-5 z-30 hidden rounded-full border border-white/40 shadow-lg md:size-14 lg:inline-flex"
         >
-          <a href={chat} target="_blank" rel="noopener">
-            <MessageCircleIcon className="size-6" />
-            WhatsApp
+          <a href={chat} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" title="WhatsApp">
+            <MessageCircleIcon className="size-7" />
           </a>
         </Button>
       )}

@@ -56,9 +56,9 @@ export function Certificates({ list }: { list: Cert[] }) {
                   )}
                 </span>
                 <span className="flex min-w-0 grow flex-col md:p-5">
-                  <b className="text-md leading-snug md:text-xl">{name}</b>
+                  <b className="text-md leading-snug font-semibold md:text-lg">{name}</b>
                   {c.by && (
-                    <span className="mt-0.5 flex items-start gap-1 text-sm leading-snug font-semibold text-primary md:mt-1 md:text-base">
+                    <span className="mt-0.5 flex items-start gap-1 text-sm leading-snug font-medium text-primary md:mt-1 md:text-base">
                       <BadgeCheckIcon className="mt-px size-4 shrink-0 md:size-5" aria-hidden />
                       {c.by}
                     </span>

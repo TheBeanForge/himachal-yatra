@@ -7,7 +7,7 @@ const q = async (s, v = []) => (await db.query(s, v))[0];
 // name, highlights, second line, photo, travellers the form starts with
 const LIST = [
   ['Strangers Group Tour', 'Only Shimla • Only Manali', 'Shimla • Kasol • Manali', 'camp', 1],
-  ['Student Campus Tour', 'School • College • University', 'All Himachal Tours', 'tour-campus', 30],
+  ['Student Campus Tour', 'School • College • University', 'All Himachal Tours', 'tour-school', 30],
   [
     'Family Package Tour',
     'Customized Tours • Snow Adventures • Cultural Exploration',
@@ -82,7 +82,7 @@ const GROUP = {
 };
 // The student tour: the prices and points of its poster. The rest is shared with the group tour.
 const STUDENT = {
-  photo: 'site:tour-campus.webp',
+  photo: 'site:tour-school.webp',
   packs: JSON.stringify([
     ['Budget Package', 'Comfortable Bus • Basic Stay • Sightseeing', '4999', ''],
     ['Standard Package', 'AC Bus • Better Stay • Sightseeing + Local Support', '5999', ''],

@@ -40,18 +40,16 @@ export default async function Page() {
           className="-z-10 object-cover"
         />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(#e4effbcc,#e4effbe6)]" />
-        <div className="mx-auto flex max-w-7xl flex-col items-center px-4 pt-6 pb-18 text-center md:pt-12 md:pb-32">
+        <div className="mx-auto flex max-w-7xl flex-col items-center px-4 pt-6 pb-18 text-center md:pt-12 md:pb-30">
           {list.length > 0 && (
-            <p className="flex items-center gap-1.5 rounded-xl bg-primary text-white px-3.5 py-1.5 text-sm font-semibold md:gap-2 md:px-5 md:py-2 md:text-lg">
-              <ShieldCheckIcon className="size-4.5 md:size-6" aria-hidden />
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-primary md:gap-2 md:text-base">
+              <ShieldCheckIcon className="size-4.5 md:size-5" aria-hidden />
               Officially Registered
             </p>
           )}
-          <h1 className="mt-3 max-w-4xl text-[26px] leading-tight font-bold tracking-tight text-balance md:mt-5 md:text-5xl lg:text-6xl">
-            Your trusted travel company in <span className="text-orange">Himachal</span>
-          </h1>
+          <h1 className="mt-1.5 max-w-4xl md:mt-2">Our certificates and registration</h1>
           {list.length > 0 && (
-            <p className="mt-2 max-w-[56ch] text-sm text-balance md:mt-4 md:text-lg">
+            <p className="mt-2 max-w-[56ch] text-sm text-balance md:mt-3 md:text-lg">
               Proudly registered with the Ministry of Micro, Small & Medium Enterprises (MSME) and Himachal Tourism.
             </p>
           )}
@@ -76,7 +74,7 @@ export default async function Page() {
         ) : (
           <div className="flex flex-col items-start gap-3 card p-4 md:p-6">
             <FileCheck2Icon className="size-8 text-sky" strokeWidth={1.6} />
-            <h2 className="text-2xl">Our certificates will be added here soon</h2>
+            <h2>Our certificates will be added here soon</h2>
             <p className="text-lg">Want to check our papers before you travel? Ask us.</p>
             <Button asChild className="no-underline">
               <Link href="/contact">Contact us</Link>
@@ -108,21 +106,17 @@ export default async function Page() {
       </section>
       <section data-band aria-labelledby="promise" className="mt-7 bg-ice lg:mt-16">
         <div className="mx-auto max-w-7xl px-4 py-7 text-center lg:py-14">
-          <h2 id="promise" className="text-[26px] leading-tight font-bold text-balance md:text-4xl lg:text-5xl">
-            Your Trust, <span className="text-orange">Our Responsibility</span>
-          </h2>
-          <p className="mx-auto mt-2 max-w-[60ch] text-md text-balance md:mt-4 md:text-xl">
+          <h2 id="promise">Your trust, our responsibility</h2>
+          <p className="mx-auto mt-2 max-w-[60ch] text-md text-balance text-muted-foreground md:text-lg">
             Committed to providing reliable, transparent and professional travel services.
           </p>
-          <ul className="mt-5 grid grid-cols-3 gap-2 text-foreground md:mx-auto md:mt-9 md:max-w-4xl md:gap-5">
+          <ul className="mt-5 grid grid-cols-3 gap-2 md:mx-auto md:mt-8 md:max-w-4xl md:gap-5">
             {PROMISES.map(([Icon, text]) => (
               <li
                 key={text}
-                className="pop flex flex-col items-center card gap-2 px-1.5 py-3.5 text-xs leading-snug font-semibold text-balance md:gap-3 md:py-7 md:text-lg"
+                className="flex flex-col items-center gap-2 px-1 text-xs leading-snug font-semibold text-balance md:gap-3 md:text-lg"
               >
-                <span className="grid size-11 place-items-center rounded-full bg-primary text-white md:size-16">
-                  <Icon className="size-6 md:size-8" strokeWidth={1.8} aria-hidden />
-                </span>
+                <Icon className="size-7 text-primary md:size-9" strokeWidth={1.6} aria-hidden />
                 {text}
               </li>
             ))}
