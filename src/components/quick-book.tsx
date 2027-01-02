@@ -38,6 +38,7 @@ export function QuickBook({ tours, contact, ads }: { tours: QuickTour[]; contact
         date: q.get('date') ?? '',
         people: Number(q.get('people')) || found.people,
         city: q.get('from') ?? '',
+        pack: q.get('pack') ?? '',
       });
     };
     document.addEventListener('click', click, true);

@@ -33,6 +33,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       people: 4,
       months: t.months,
       special: false,
+      packs: [],
     })),
     ...specials.map(t => ({
       value: `special:${t.slug}`,
@@ -44,6 +45,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       people: t.people,
       months: [],
       special: true,
+      packs: t.packs,
     })),
   ];
   return (

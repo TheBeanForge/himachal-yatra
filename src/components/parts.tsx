@@ -4,7 +4,7 @@ import { Fragment, type ReactNode } from 'react';
 import { ArrowRightIcon, FileTextIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { photo, rs } from '@/lib/format';
-import type { Pair, Special, Trip } from '@/lib/content';
+import type { Pair, Trip } from '@/lib/content';
 
 export const JsonLd = ({ data }: { data: object | null }) =>
   data ? (
@@ -54,17 +54,6 @@ export const LineTitle = ({ children }: { children: ReactNode }) => (
 
 export const TripGrid = ({ children }: { children: ReactNode }) => (
   <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">{children}</div>
-);
-
-/** One row of cards that slides sideways. The next card always shows a little, so people know to swipe. */
-export const TripRow = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div
-    role="region"
-    aria-label={label}
-    className="relative -mx-4 -my-3 grid snap-x scroll-px-4 auto-cols-[44%] grid-flow-col max-sm:auto-cols-[72%] grid-rows-[auto_auto_auto] gap-x-3 overflow-x-auto px-4 py-3 [scrollbar-width:none] *:snap-start sm:gap-x-5 md:auto-cols-[30%] md:[scrollbar-width:thin] lg:auto-cols-[23%]"
-  >
-    {children}
-  </div>
 );
 
 /** One tour package. The photo and name open the trip, Trip Highlights opens the day plan as a PDF. */
@@ -137,40 +126,6 @@ export function TripCard({ t, query = '' }: { t: Trip; query?: string }) {
           className="h-10 gap-1 rounded-full px-2 text-sm no-underline sm:ml-auto lg:max-xl:ml-0 sm:h-11 sm:px-4 md:h-11"
         >
           <Link href={`/book?trip=${t.slug}${query}`} aria-label={`Book ${t.name} today`}>
-            Book Today
-            <ArrowRightIcon className="size-4" />
-          </Link>
-        </Button>
-      </div>
-    </article>
-  );
-}
-
-/** A special package. It has no page or price of its own, so the whole card leads to the request form. */
-export function SpecialCard({ t }: { t: Special }) {
-  const book = `/book?special=${t.slug}`;
-  return (
-    <article className="pop row-span-3 grid grid-rows-subgrid card gap-0 overflow-hidden">
-      <Link href={book} tabIndex={-1} className="flex flex-col no-underline">
-        <div className="relative aspect-3/2 bg-muted sm:aspect-16/10">
-          <Image
-            src={photo(t.photo)}
-            alt=""
-            fill
-            sizes="(max-width:640px) 70vw, (max-width:1024px) 46vw, 400px"
-            quality={70}
-            className="object-cover"
-          />
-        </div>
-        <h3 className="px-2.5 pt-2 pb-1.5 text-sm leading-tight sm:px-3.5 sm:pt-3 sm:pb-2 sm:text-lg">{t.name}</h3>
-      </Link>
-      <div className="mx-2 rounded-xl bg-secondary px-2 py-1.5 text-xs leading-normal font-medium text-primary sm:mx-3.5 sm:px-3 sm:py-2 sm:text-sm">
-        <p>{t.places.join('\u00a0• ')}</p>
-        {t.more && <p className="font-semibold text-orange-dark">{t.more}</p>}
-      </div>
-      <div className="flex flex-col justify-end p-2 sm:px-3.5 sm:py-3">
-        <Button asChild className="h-10 w-full gap-1 rounded-full px-2 text-sm no-underline sm:h-11 md:h-11">
-          <Link href={book} aria-label={`Book ${t.name} today`}>
             Book Today
             <ArrowRightIcon className="size-4" />
           </Link>

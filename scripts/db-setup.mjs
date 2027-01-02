@@ -86,11 +86,14 @@ const cols = {
   },
 };
 
-for (const [t, cs] of Object.entries(cols)) {
-  const have = new Set((await q(`SHOW COLUMNS FROM \`${t}\``)).map(c => c.Field));
-  for (const [c, def] of Object.entries(cs))
-    if (!have.has(c)) await q(`ALTER TABLE \`${t}\` ADD COLUMN \`${c}\` ${def}`);
-}
+const addColumns = async cols => {
+  for (const [t, cs] of Object.entries(cols)) {
+    const have = new Set((await q(`SHOW COLUMNS FROM \`${t}\``)).map(c => c.Field));
+    for (const [c, def] of Object.entries(cs))
+      if (!have.has(c)) await q(`ALTER TABLE \`${t}\` ADD COLUMN \`${c}\` ${def}`);
+  }
+};
+await addColumns(cols);
 
 await q(`CREATE TABLE IF NOT EXISTS guides (id INT AUTO_INCREMENT PRIMARY KEY, slug VARCHAR(160) NOT NULL UNIQUE, title VARCHAR(200) NOT NULL, summary VARCHAR(320) NULL, photo VARCHAR(255) NULL, body LONGTEXT NULL, status ENUM('draft','published') NOT NULL DEFAULT 'draft', seo_title VARCHAR(120) NULL, seo_description VARCHAR(320) NULL, published_at DATETIME NULL, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS roads (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100) NOT NULL UNIQUE, place VARCHAR(160) NULL, altitude_m INT NULL, open_months VARCHAR(40) NOT NULL DEFAULT '', note VARCHAR(255) NULL, today ENUM('unknown','open','closed') NOT NULL DEFAULT 'unknown', sort_order INT NOT NULL DEFAULT 0, active TINYINT(1) NOT NULL DEFAULT 1, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) DEFAULT CHARSET=utf8mb4;
@@ -140,6 +143,18 @@ for (const p of await q(
     p.id,
   ]);
 }
+
+await addColumns({
+  tour_types: {
+    packs: 'LONGTEXT NULL',
+    itinerary: 'LONGTEXT NULL',
+    stay: 'LONGTEXT NULL',
+    included: 'TEXT NULL',
+    not_included: 'TEXT NULL',
+    packing: 'TEXT NULL',
+    info: 'TEXT NULL',
+  },
+});
 
 // Tour types, such as school and honeymoon tours
 if (!(await q('SELECT 1 FROM tour_types LIMIT 1')).length) {

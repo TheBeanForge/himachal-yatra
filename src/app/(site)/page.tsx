@@ -1,7 +1,9 @@
 import { ArrowRightIcon, CarFrontIcon, LuggageIcon, MapPinIcon, TrophyIcon, UsersRoundIcon } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { JsonLd, LineTitle, SpecialCard, Stars, TripCard, TripGrid, TripRow } from '@/components/parts';
+import { JsonLd, LineTitle, Stars, TripCard, TripGrid } from '@/components/parts';
+import { ScrollRow } from '@/components/scroll-row';
+import { SpecialCard } from '@/components/special-card';
 import { Button } from '@/components/ui/button';
 import { getCircles, getGallery, getReviews, getSettings, getSpecials, getTrips } from '@/lib/content';
 import { photo } from '@/lib/format';
@@ -173,16 +175,11 @@ export default async function Home() {
           <LineTitle>
             Our <span className="text-orange">Special Packages</span>
           </LineTitle>
-          <TripRow label="Special packages">
+          <ScrollRow label="Special packages">
             {specials.map(t => (
               <SpecialCard key={t.id} t={t} />
             ))}
-          </TripRow>
-          <p className="mt-4 text-center md:mt-6">
-            <Button asChild variant="sky" size="lg" className="w-full no-underline sm:w-auto">
-              <Link href="/special-packages">See all {specials.length} special packages</Link>
-            </Button>
-          </p>
+          </ScrollRow>
         </section>
       )}
       {stats.length > 0 && (

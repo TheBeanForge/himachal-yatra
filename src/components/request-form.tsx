@@ -1,6 +1,7 @@
 'use client';
 import {
   ArrowUpDownIcon,
+  BadgeIndianRupeeIcon,
   CalendarCheckIcon,
   CalendarDaysIcon,
   CarFrontIcon,
@@ -34,6 +35,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { addDays, count, monthRange, nice, rs, runsOn, today, travelDate } from '@/lib/format';
+import { startPack, type Pack } from '@/lib/packs';
 import { quote, sedanFits, type Rules } from '@/lib/quote';
 import { Price } from './price';
 import { Trap } from './trap';
@@ -288,6 +290,14 @@ function Sent({ done, ads }: { done: NonNullable<FormState['done']>; ads: string
 
 const BIGGER = 'Your group needs a bigger cab. We share that price on WhatsApp.';
 
+/** The choices of a special package, with the fixed price of each. */
+const packOptions = (list: Pack[]) =>
+  list.map(p => (
+    <option key={p.key} value={p.key}>
+      {p.name}, {rs(p.price)}
+    </option>
+  ));
+
 export type TripOption = {
   slug: string;
   name: string;
@@ -308,10 +318,10 @@ export function RequestForm({
   ads,
 }: {
   trips: TripOption[];
-  specials: { slug: string; name: string }[];
+  specials: { slug: string; name: string; packs: Pack[] }[];
   rules: Rules;
   cities: { id: number; name: string }[];
-  first: { trip: string; date: string; people: number; days: number; city: string };
+  first: { trip: string; date: string; people: number; days: number; city: string; pack: string };
   min: string;
   ads: string;
 }) {
@@ -324,7 +334,9 @@ export function RequestForm({
   const [city, setCity] = useState(first.city);
   const t = trips.find(x => x.slug === slug);
   const special = specials.find(x => `special:${x.slug}` === slug);
-  const days = t?.days ?? d;
+  const [packKey, setPack] = useState(first.pack);
+  const pack = startPack(special?.packs ?? [], packKey);
+  const days = t?.days ?? (pack ? 0 : d);
   const fits = sedanFits(n, t?.minSeats);
   const q = quote(rules, { price: t?.sedan ?? 0, days, people: n, date, minSeats: t?.minSeats ?? 0 });
   const known = !special && days > 0 && (!t || (t.sedan > 0 && fits));
@@ -366,6 +378,13 @@ export function RequestForm({
             )}
           </NativeSelect>
         </Field>
+        {pack && (
+          <Field label="Package" className="sm:col-span-2">
+            <NativeSelect name="pack" value={pack.key} onChange={e => setPack(e.target.value)}>
+              {packOptions(special!.packs)}
+            </NativeSelect>
+          </Field>
+        )}
         <Field label="Starting from">
           <NativeSelect name="city" value={city} onChange={e => setCity(e.target.value)}>
             {cities.map(c => (
@@ -393,7 +412,7 @@ export function RequestForm({
           />
         </Field>
         <Count name="people" label="Travellers" one="traveller" n={n} set={setN} max={50} />
-        {!t && <Count name="days" label="Days" one="day" n={d} set={setD} max={30} />}
+        {!t && !pack && <Count name="days" label="Days" one="day" n={d} set={setD} max={30} />}
         {shut && (
           <p className="rounded-xl bg-accent px-4 py-3 sm:col-span-2">
             This road is usually open {monthRange(t.months)}. You can still send the request and we will suggest another
@@ -436,7 +455,18 @@ export function RequestForm({
             {t ? 'per sedan' : `for ${n}`}
           </p>
         )}
-        <p className="mt-1 text-sm text-muted-foreground">{about} We share the final price on WhatsApp.</p>
+        {pack ? (
+          <>
+            <p className="mt-3">
+              <b className="text-2xl">{rs(pack.price * n)}</b> for {n}
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {pack.name}, {rs(pack.price)} per person.
+            </p>
+          </>
+        ) : (
+          <p className="mt-1 text-sm text-muted-foreground">{about} We share the final price on WhatsApp.</p>
+        )}
       </aside>
     </form>
   );
@@ -452,9 +482,10 @@ export type QuickTour = {
   people: number;
   months: number[];
   special: boolean;
+  packs: Pack[];
 };
 
-export type QuickStart = { tour: string; date: string; people: number; city: string };
+export type QuickStart = { tour: string; date: string; people: number; city: string; pack: string };
 
 /** The short form in the Book Today popup. It is saved the same way as the full request page. */
 export function QuickForm({
@@ -479,6 +510,8 @@ export function QuickForm({
   const [tour, setTour] = useState(start.tour);
   const [n, setN] = useState(count(start.people, 50, 4));
   const t = tours.find(x => x.value === tour);
+  const [packKey, setPack] = useState(start.pack);
+  const pack = startPack(t?.packs ?? [], packKey);
   const date = bind('date');
   const shut = !!t && !runsOn(t.months, date.value);
   if (state.done) return <Sent done={state.done} ads={ads} />;
@@ -530,6 +563,25 @@ export function QuickForm({
           </span>
         )}
       </div>
+      {pack && (
+        <div className="col-span-2">
+          {tour === start.tour && pack.key === start.pack ? (
+            <p className="rounded-xl bg-secondary px-4 py-2.5">
+              <input type="hidden" name="pack" value={pack.key} />
+              <b>{pack.name}</b>, {rs(pack.price)} per person
+            </p>
+          ) : (
+            <Box icon={BadgeIndianRupeeIcon} label="Package, price per person">
+              <NativeSelect name="pack" value={pack.key} onChange={e => setPack(e.target.value)}>
+                {packOptions(t!.packs)}
+              </NativeSelect>
+            </Box>
+          )}
+          <p aria-live="polite" className="mt-1 text-sm text-muted-foreground">
+            <b className="text-primary">{rs(pack.price * n)}</b> for {n} {n === 1 ? 'traveller' : 'travellers'}
+          </p>
+        </div>
+      )}
       <Box icon={UserRoundIcon} label="Your name" className="col-span-2 sm:col-span-1">
         <Input required minLength={2} maxLength={100} autoComplete="name" placeholder="Full name" {...bind('name')} />
       </Box>
@@ -554,7 +606,12 @@ export function QuickForm({
         </p>
       )}
       <Field label="Message" hint="optional" className="col-span-2">
-        <Textarea rows={2} maxLength={1000} placeholder="Starting city, budget or questions" {...bind('note')} />
+        <Textarea
+          rows={2}
+          maxLength={1000}
+          placeholder={pack ? 'Starting city and where you want to go' : 'Starting city, budget or questions'}
+          {...bind('note')}
+        />
       </Field>
       <Button size="lg" disabled={busy} className="col-span-2 w-full">
         <CalendarCheckIcon />

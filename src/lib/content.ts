@@ -2,6 +2,7 @@ import 'server-only';
 import { cached } from './cache';
 import { rows } from './db';
 import { months } from './format';
+import { packs, type Pack } from './packs';
 import { PAGES } from './sections';
 import type { Rules } from './quote';
 
@@ -41,6 +42,14 @@ export type Special = {
   more: string;
   photo: string | null;
   people: number;
+  packs: Pack[];
+  itinerary: Pair[];
+  stay: Pair[];
+  included: string;
+  notIncluded: string;
+  packing: string;
+  info: string;
+  updated: string;
 };
 
 export type Review = {
@@ -121,7 +130,7 @@ export const getTrips = cached('trips', async (): Promise<Trip[]> =>
   ),
 );
 
-/** Packages for a kind of traveller, such as students or couples. The office agrees the price. */
+/** Packages for a kind of traveller, such as students or couples. Without fixed prices, the office agrees the price. */
 export const getSpecials = cached('specials', async (): Promise<Special[]> =>
   (await rows<R>('SELECT * FROM tour_types WHERE active=1 ORDER BY sort_order, id')).map(t => ({
     id: t.id,
@@ -134,6 +143,14 @@ export const getSpecials = cached('specials', async (): Promise<Special[]> =>
     more: s(t.about),
     photo: t.photo,
     people: t.people || 4,
+    packs: packs(json(t.packs)),
+    itinerary: json(t.itinerary),
+    stay: json(t.stay),
+    included: s(t.included),
+    notIncluded: s(t.not_included),
+    packing: s(t.packing),
+    info: s(t.info),
+    updated: s(t.updated_at),
   })),
 );
 

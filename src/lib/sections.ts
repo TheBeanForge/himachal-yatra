@@ -234,7 +234,7 @@ const SECTIONS: Record<string, Section> = {
     role: 'admin',
     name: 'name',
     order: 'active DESC, sort_order, id',
-    path: () => '/special-packages',
+    path: r => `/special-packages/${r.slug}`,
     view: r => !!r.active,
     list: [
       ['photo', '', 'photo'],
@@ -265,6 +265,33 @@ const SECTIONS: Record<string, Section> = {
       { key: 'photo', label: 'Photo', type: 'photo' },
       order,
       on,
+      {
+        key: 'packs',
+        label: 'Fixed price packages',
+        type: 'pairs',
+        cols: ['Name', 'What you get, with • between', 'Price for one person', 'Small label'],
+        group: 'Own page',
+        help: 'For example Budget, Standard and Premium. With a price here, guests choose one on the card, and each one gets its own page.',
+      },
+      {
+        key: 'itinerary',
+        label: 'Itinerary',
+        type: 'pairs',
+        cols: ['Place', 'Sights, with • between them'],
+        group: 'Own page',
+      },
+      {
+        key: 'stay',
+        label: 'Stay and travel',
+        type: 'pairs',
+        cols: ['Title', 'Details'],
+        group: 'Own page',
+        help: 'Start a line in any of these lists with Premium Package: to show it only on that package.',
+      },
+      { key: 'included', label: 'Included, one per line', type: 'long', group: 'Own page' },
+      { key: 'not_included', label: 'Not included, one per line', type: 'long', group: 'Own page' },
+      { key: 'packing', label: 'Things to carry, one per line', type: 'long', group: 'Own page' },
+      { key: 'info', label: 'Important information, one per line', type: 'long', group: 'Own page' },
     ],
   },
   places: {
@@ -524,6 +551,11 @@ export const STATUS: Record<string, string> = {
 };
 
 export const SITE_PHOTOS = [
+  'group-tour',
+  'tour-campus',
+  'tour-family',
+  'tour-couple',
+  'tour-senior',
   'ridge',
   'manali',
   'church',

@@ -2,7 +2,7 @@
 import { getCities, getRules, getSpecials, getTrips } from '@/lib/content';
 import { allow, clientIp } from '@/lib/auth';
 import { getContact } from '@/lib/contact';
-import { addDays, clock, count, enquiryNo, isDate, nice, timeNow, today, waHref } from '@/lib/format';
+import { addDays, clock, count, enquiryNo, isDate, nice, rs, timeNow, today, waHref } from '@/lib/format';
 import { quote, sedanFits } from '@/lib/quote';
 import { rows, run } from '@/lib/db';
 
@@ -124,6 +124,8 @@ async function saveTrip(f: FormData): Promise<FormState> {
   const special = specials.find(t => `special:${t.slug}` === wanted);
   const city = cities.find(c => c.id === Number(f.get('city')));
   if (wanted && !trip && !special) return { error: 'That tour is no longer available. Please choose another one.' };
+  const pack = special?.packs.find(x => x.key === text(f, 'pack', 100));
+  if (special?.packs.length && !pack) return { error: 'Please choose your package.' };
   // The short form does not ask for the starting city.
   if (f.has('city') && !city && !other) return { error: 'Please choose your starting city, or type it.' };
   if (!(await room(p.mobile))) return { error: BUSY };
@@ -132,7 +134,11 @@ async function saveTrip(f: FormData): Promise<FormState> {
   const q = quote(rules, { price: trip?.sedan ?? 0, days, people, date, minSeats: trip?.minSeats ?? 0 });
   // No estimate is saved for special packages, for groups that need a bigger cab, or until the office sets a price.
   const known = !special && days > 0 && (!trip || (trip.sedan > 0 && sedanFits(people, trip.minSeats)));
-  const what = trip?.name ?? `${special?.name ?? 'Own plan'}${days ? `, ${days} ${days === 1 ? 'day' : 'days'}` : ''}`;
+  // A special package with fixed prices: the price for one person, times the travellers.
+  const fixed = pack ? pack.price * people : 0;
+  const what =
+    trip?.name ??
+    `${special?.name ?? 'Own plan'}${pack ? `, ${pack.name}` : ''}${days ? `, ${days} ${days === 1 ? 'day' : 'days'}` : ''}`;
   const from = city?.name ?? other;
   const number = await saveLead({
     package_id: trip?.id ?? null,
@@ -148,12 +154,12 @@ async function saveTrip(f: FormData): Promise<FormState> {
     pickup_date: date,
     drop_date: days > 0 ? addDays(date, days - 1) : null,
     // Always written, so a repeated request never keeps the price of the first one.
-    estimated_price: known ? q.total : null,
-    package_cost: known ? q.tripCost : 0,
+    estimated_price: known ? q.total : fixed || null,
+    package_cost: known ? q.tripCost : fixed,
     vehicle_cost: known ? q.cabCost : 0,
     extra_charges: known ? q.seasonCost : 0,
     tax_amount: known ? q.tax : 0,
-    breakdown_json: known ? JSON.stringify(q) : null,
+    breakdown_json: known ? JSON.stringify(q) : fixed ? JSON.stringify({ total: fixed }) : null,
     notes: note ? `Guest: ${note}` : null,
     source: 'website',
   });
@@ -163,6 +169,7 @@ async function saveTrip(f: FormData): Promise<FormState> {
     ...(from ? [`From: ${from}`] : []),
     `Travel date: ${nice(date)}`,
     `Travellers: ${people}`,
+    ...(pack ? [`Price: ${rs(pack.price)} per person, ${rs(fixed)} in total`] : []),
     ...(note ? [`Note: ${note}`] : []),
   ]);
 }

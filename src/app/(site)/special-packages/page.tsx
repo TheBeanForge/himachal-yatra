@@ -1,4 +1,5 @@
-import { JsonLd, PackageTabs, SpecialCard, TripGrid } from '@/components/parts';
+import { JsonLd, PackageTabs } from '@/components/parts';
+import { SpecialGrid } from '@/components/special-card';
 import { getSpecials } from '@/lib/content';
 import { crumbs, pageMeta } from '@/lib/seo';
 
@@ -14,11 +15,7 @@ export default async function Specials() {
         <div className="mb-4 md:mb-6">
           <PackageTabs on="special" />
         </div>
-        <TripGrid>
-          {list.map(t => (
-            <SpecialCard key={t.id} t={t} />
-          ))}
-        </TripGrid>
+        <SpecialGrid list={list} />
       </section>
     </>
   );

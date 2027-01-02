@@ -23,7 +23,7 @@ export default async function Book({ searchParams }: { searchParams: Promise<Rec
       <section className="page-sec !mt-4 md:!mt-8">
         <RequestForm
           key={trip?.slug ?? special?.slug}
-          specials={specials.map(t => ({ slug: t.slug, name: t.name }))}
+          specials={specials.map(t => ({ slug: t.slug, name: t.name, packs: t.packs }))}
           ads={ads}
           rules={rules}
           cities={cities}
@@ -42,6 +42,7 @@ export default async function Book({ searchParams }: { searchParams: Promise<Rec
             date: travelDate(q.date, now),
             people: count(q.people, 50, special?.people ?? 4),
             days: count(q.days, 30, 3),
+            pack: q.pack ?? '',
             city: String(
               (
                 cities.find(c => c.id === Number(q.from)) ??
